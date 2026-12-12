@@ -111,7 +111,7 @@ function ProjectBubbles({vi}:{vi:boolean}){
    width=w;height=h;paint(120)
   }
   function tick(now:number){
-   const dt=Math.min(.04,(now-last)/1000)
+   const dt=Math.max(0,Math.min(.04,(now-last)/1000))
    last=now
    for(const n of nodes){
     if(held?.node===n)continue
