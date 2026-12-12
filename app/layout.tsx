@@ -4,8 +4,8 @@ import '@fontsource-variable/manrope'
 import './style.css'
 
 export const metadata = {
- title: 'vuvantuan1306 — Web3 Builder & Creator',
- description: 'Explore PianoPal, onchain experiments and community contributions by vuvantuan1306, a Web3 builder and creator in Hanoi, Vietnam.',
+ title: 'vuvantuan1306 — Web3 Content Creator & Community Builder',
+ description: 'I create educational content, build engaged communities, and explore emerging opportunities across Web3, AI, and blockchain ecosystems.',
  icons: { icon: portrait },
  openGraph: {type:'website',siteName:'vuvantuan1306'}
 }
