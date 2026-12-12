@@ -27,8 +27,8 @@ export default function Home(){
  <motion.div initial={{y:12}} animate={{y:0}} transition={{duration:.7}} className="intro">
  <div className="status"><i/>{tr('Open to collaboration','Sẵn sàng hợp tác')}</div>
  <h1 className="text-[min(11.8vw,76px)]! min-[801px]:text-[min(5.9vw,79px)]!">vuvantuan1306</h1>
- <h2>{tr('Web3 Builder','Lập trình Web3')} <em>&amp;</em> {tr('Creator','Sáng tạo')}</h2>
- <p>{tr('I build dApps, test emerging protocols, and write about what I learn at the intersection of AI and Web3.','Mình xây dựng dApp, thử nghiệm các giao thức mới và chia sẻ những điều học được khi kết hợp AI với Web3.')}</p>
+ <h2 style={{textWrap:'balance'}}>{tr('Web3 Content Creator','Nhà sáng tạo nội dung')} <em>&amp;</em> {tr('Community Builder','Xây dựng cộng đồng Web3')}</h2>
+ <p>{tr('I create educational content, build engaged communities, and explore emerging opportunities across Web3, AI, and blockchain ecosystems.','Mình sáng tạo nội dung chia sẻ kiến thức, xây dựng cộng đồng gắn kết và khám phá những cơ hội mới trong lĩnh vực Web3, AI và blockchain.')}</p>
  <div className="actions flex items-center"><a className="primary" href="#work">{tr('Explore projects','Xem dự án')}<ArrowDown size={18}/></a><Social/></div>
  </motion.div>
  <div className="art"><div className="gridlines"/><Core/><small><Layers size={14}/> CRIMSON CORE <span>/</span> 01</small></div>
