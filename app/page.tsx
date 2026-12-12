@@ -116,15 +116,14 @@ const samples=[Orbit,Hexagon,Aperture,Triangle,Atom,Diamond,Loop,Box,Compass,Clo
 function ProjectBubbles({vi}:{vi:boolean}){
  const field=useRef<HTMLDivElement>(null)
  const [active,choose]=useState(0)
- const stopped=useRef(false)
  const label=(i:number)=>samples[i].name
  useEffect(()=>{
   const host=field.current!
   const nodes=Array.from(host.querySelectorAll('button')).map((el,i)=>({
-   el,x:0,y:0,r:0,vx:0,vy:0,angle:Math.random()*Math.PI*2,speed:18+Math.random()*23,
+   el,x:0,y:0,r:0,vx:0,vy:0,angle:Math.random()*Math.PI*2,speed:14+Math.random()*9,phase:Math.random()*6.28,
    weight:samples[i].weight
   }))
-  let width=0,height=0,frame=0,last=0,visible=true
+  let width=0,height=0,frame=0,last=0,time=0
   let held:null|{node:typeof nodes[number],id:number,dx:number,dy:number}=null
   function resolve(){
    for(let i=0;i<nodes.length;i++){
@@ -137,7 +136,7 @@ function ProjectBubbles({vi}:{vi:boolean}){
      const share=held?.node===a?0:held?.node===b?1:b.r*b.r/(a.r*a.r+b.r*b.r)
      a.x-=nx*overlap*share;a.y-=ny*overlap*share
      b.x+=nx*overlap*(1-share);b.y+=ny*overlap*(1-share)
-     const impulse=Math.max(0,(a.vx-b.vx)*nx+(a.vy-b.vy)*ny)*1.86
+     const impulse=Math.max(0,(a.vx-b.vx)*nx+(a.vy-b.vy)*ny)*1.75
      a.vx-=nx*impulse*share;a.vy-=ny*impulse*share
      b.vx+=nx*impulse*(1-share);b.vy+=ny*impulse*(1-share)
     }
@@ -168,25 +167,25 @@ function ProjectBubbles({vi}:{vi:boolean}){
   function tick(now:number){
    const dt=Math.max(0,Math.min(.04,(now-last)/1000))
    last=now
+   time+=dt
+   const rate=(media.matches ? .22 : 1)*Math.min(1,.55+width/2000)
    for(const n of nodes){
     if(held?.node===n)continue
     const speed=Math.hypot(n.vx,n.vy)
-    if(speed>1)n.angle=Math.atan2(n.vy,n.vx)
-    n.angle+=(Math.random()-.5)*Math.sqrt(dt)*.84
-    const v=Math.min(70,speed+(n.speed-speed)*Math.min(1,dt*1.6))
+    if(speed>.01)n.angle=Math.atan2(n.vy,n.vx)
+    n.angle+=dt*rate*(.48*Math.sin(time*.71+n.phase)+.27*Math.cos(time*1.23+n.phase*3))
+    const v=Math.min(27,Math.max(7,speed+(n.speed-speed)*Math.min(1,dt*2)))
     n.vx=Math.cos(n.angle)*v;n.vy=Math.sin(n.angle)*v
-    n.x+=n.vx*dt;n.y+=n.vy*dt
+    n.x+=n.vx*dt*rate;n.y+=n.vy*dt*rate
    }
    paint();frame=requestAnimationFrame(tick)
   }
   function sync(){
    cancelAnimationFrame(frame)
-   if(visible&&!stopped.current){last=performance.now();frame=requestAnimationFrame(tick)}
+   if(!document.hidden){last=performance.now();frame=requestAnimationFrame(tick)}
   }
   const media=matchMedia('(prefers-reduced-motion: reduce)')
-  function preference(){stopped.current=media.matches;sync()}
   const observer=new ResizeObserver(resize)
-  const viewport=new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()})
   function down(e:PointerEvent){
    if(held||e.button!==0)return
    const node=nodes.find(n=>n.el.contains(e.target as Node))
@@ -201,19 +200,25 @@ function ProjectBubbles({vi}:{vi:boolean}){
    paint(12)
   }
   function release(e:PointerEvent){if(held?.id===e.pointerId)held=null}
-  resize();observer.observe(host);viewport.observe(host);preference()
-  media.addEventListener('change',preference)
+  resize();observer.observe(host);sync()
+  document.addEventListener('visibilitychange',sync)
+  window.addEventListener('pageshow',sync)
 
   host.addEventListener('pointerdown',down)
   host.addEventListener('pointermove',move)
   host.addEventListener('lostpointercapture',release)
+  host.addEventListener('pointerup',release)
+  host.addEventListener('pointercancel',release)
   return ()=>{
-   cancelAnimationFrame(frame);observer.disconnect();viewport.disconnect()
-   media.removeEventListener('change',preference)
+   cancelAnimationFrame(frame);observer.disconnect()
+   document.removeEventListener('visibilitychange',sync)
+   window.removeEventListener('pageshow',sync)
 
    host.removeEventListener('pointerdown',down)
    host.removeEventListener('pointermove',move)
    host.removeEventListener('lostpointercapture',release)
+   host.removeEventListener('pointerup',release)
+   host.removeEventListener('pointercancel',release)
   }
  },[])
  return <section id="work" className="wrap blockSection">
