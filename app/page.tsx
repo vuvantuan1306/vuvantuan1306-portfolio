@@ -1,6 +1,6 @@
 'use client'
 import {useEffect,useState,useRef} from 'react'
-import {ChevronLeft,ChevronRight,Orbit,Hexagon,Triangle,Diamond,Aperture,Atom,Box,Infinity as Loop,ArrowDown,ArrowUpRight,ArrowUp,Menu,X,MapPin,Layers,AudioLines,Blocks,ScanSearch,BookOpen} from 'lucide-react'
+import {Pause,Play,Compass,Cloud,Globe,Waypoints,Zap,Flame,Gem,Waves,Orbit,Hexagon,Triangle,Diamond,Aperture,Atom,Box,Infinity as Loop,ArrowDown,ArrowUpRight,ArrowUp,Menu,X,MapPin,Layers,AudioLines,Blocks,ScanSearch,BookOpen} from 'lucide-react'
 import {motion,MotionConfig} from 'framer-motion'
 import {portrait} from './portrait'
 import Core from './Core'
@@ -33,7 +33,7 @@ export default function Home(){
  </motion.div>
  <div className="art"><div className="gridlines"/><Core/><small><Layers size={14}/> CRIMSON CORE <span>/</span> 01</small></div>
  </section>
- <ProjectRing vi={vi}/>
+ <ProjectBubbles vi={vi}/>
  <section className="wrap blockSection">
  <div className="sectionTitle"><h2>{tr('Selected work','Dự án nổi bật')}<span>.</span></h2><a href={gh}>GitHub <ArrowUpRight size={16}/></a></div>
  <article><div className="piano"><div className="wordmark"><AudioLines size={36}/>PianoPal</div><div className="keys">{Array.from({length:16},(_,i)=><i key={i}/>)}</div></div>
@@ -53,102 +53,140 @@ export default function Home(){
  <footer className="wrap flex justify-between items-center"><Brand/><a href="#home">{tr('Back to top','Về đầu trang')} <ArrowUp size={16}/></a></footer></MotionConfig>
 }
 
-const samples=[Orbit,Hexagon,Aperture,Triangle,Atom,Diamond,Loop,Box].map((Icon,i)=>({
- Icon,logo:'',name:'',weight:[1.34,.92,1.12,.85,1.28,.98,.85,1.08][i],
- color:['#ff455c','#65dcdf','#faab54','#93aaff','#ea76cb','#87e6ad','#ff7862','#ac96ff'][i]
+const samples=[Orbit,Hexagon,Aperture,Triangle,Atom,Diamond,Loop,Box,Compass,Cloud,Globe,Waypoints,Zap,Flame,Gem,Waves].map((Icon,i)=>({
+ Icon,logo:'',name:'',weight:[1.55,.86,1.1,.69,1.45,.95,.76,1.06,.88,1.22,.75,1.3,.82,1.08,.68,.96][i],
+ color:['#ff455c','#65dcdf','#faab54','#93aaff','#ea76cb','#87e6ad','#ff7862','#ac96ff','#7bcfff','#62dfbd','#dd91ff','#ff9261','#ffee87','#ff5265','#96aaff','#49ceee'][i]
 }))
-function ProjectRing({vi}:{vi:boolean}){
- const total=samples.length
- const [position,move]=useState(0)
- const target=useRef(0),current=useRef(0),frame=useRef(0)
- const drag=useRef<{x:number,start:number}|null>(null)
- const skip=useRef(false)
- const index=(n:number)=>(n%total+total)%total
- const active=index(Math.round(position))
+function ProjectBubbles({vi}:{vi:boolean}){
+ const field=useRef<HTMLDivElement>(null)
+ const [active,choose]=useState(0)
+ const [paused,pause]=useState(false)
+ const stopped=useRef(false)
  const label=(i:number)=>samples[i].name||((vi?'Dự án mẫu ':'Sample project ')+String(i+1).padStart(2,'0'))
- useEffect(()=>()=>cancelAnimationFrame(frame.current),[])
- function set(n:number){current.current=n;move(n)}
- function rotate(n:number){
-  cancelAnimationFrame(frame.current)
-  target.current=n
-  const from=current.current,begin=performance.now()
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){set(n);return}
-  function tick(now:number){
-   const t=Math.min(1,(now-begin)/520)
-   set(from+(n-from)*(1-(1-t)**3))
-   if(t<1)frame.current=requestAnimationFrame(tick)
+ useEffect(()=>{
+  const host=field.current!
+  const nodes=Array.from(host.querySelectorAll('button')).map((el,i)=>({
+   el,x:0,y:0,r:0,vx:0,vy:0,angle:Math.random()*Math.PI*2,speed:18+Math.random()*23,
+   weight:samples[i].weight
+  }))
+  let width=0,height=0,frame=0,last=0,visible=true
+  let held:null|{node:typeof nodes[number],id:number,dx:number,dy:number}=null
+  function resolve(){
+   for(let i=0;i<nodes.length;i++){
+    const a=nodes[i]
+    for(let j=0;j<i;j++){
+     const b=nodes[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)
+     const overlap=a.r+b.r+4-d
+     if(overlap<=0)continue
+     const nx=d?dx/d:1,ny=d?dy/d:0
+     const share=held?.node===a?0:held?.node===b?1:b.r*b.r/(a.r*a.r+b.r*b.r)
+     a.x-=nx*overlap*share;a.y-=ny*overlap*share
+     b.x+=nx*overlap*(1-share);b.y+=ny*overlap*(1-share)
+     const impulse=Math.max(0,(a.vx-b.vx)*nx+(a.vy-b.vy)*ny)*1.86
+     a.vx-=nx*impulse*share;a.vy-=ny*impulse*share
+     b.vx+=nx*impulse*(1-share);b.vy+=ny*impulse*(1-share)
+    }
+   }
+   for(const n of nodes){
+    const r=n.r+5
+    if(n.x<r||n.x>width-r)n.vx=n.x<r?Math.abs(n.vx):-Math.abs(n.vx)
+    if(n.y<r||n.y>height-r)n.vy=n.y<r?Math.abs(n.vy):-Math.abs(n.vy)
+    n.x=Math.max(r,Math.min(width-r,n.x));n.y=Math.max(r,Math.min(height-r,n.y))
+   }
   }
-  frame.current=requestAnimationFrame(tick)
- }
- function choose(i:number){
-  const d=index(i-current.current)
-  rotate(Math.round(current.current+(d>total/2?d-total:d)))
- }
- function release(){
-  const g=drag.current
-  if(!g)return
-  drag.current=null
-  if(skip.current)rotate(Math.round(current.current))
- }
- return <section id="work" className="wrap blockSection" aria-label={vi?'Dự án tham gia':'Project ecosystem'}
- onKeyDown={e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();rotate(target.current+(e.key==='ArrowLeft'?-1:1))}}}>
+  function paint(steps=4){
+   for(let k=0;k<steps;k++)resolve()
+   for(const n of nodes)n.el.style.transform='translate3d('+(n.x-n.r)+'px,'+(n.y-n.r)+'px,0)'
+  }
+  function resize(){
+   const w=host.clientWidth,h=host.clientHeight
+   if(!w||!h)return
+   const unit=Math.min(w*.24,Math.sqrt(w*h*.48/(Math.PI*nodes.reduce((sum,n)=>sum+n.weight**2,0))))
+   for(const n of nodes){
+    n.r=unit*n.weight
+    n.x=width?n.x*w/width:Math.random()*w
+    n.y=height?n.y*h/height:Math.random()*h
+    n.el.style.width=n.el.style.height=n.r*2+'px'
+   }
+   width=w;height=h;paint(120)
+  }
+  function tick(now:number){
+   const dt=Math.min(.04,(now-last)/1000)
+   last=now
+   for(const n of nodes){
+    if(held?.node===n)continue
+    const speed=Math.hypot(n.vx,n.vy)
+    if(speed>1)n.angle=Math.atan2(n.vy,n.vx)
+    n.angle+=(Math.random()-.5)*Math.sqrt(dt)*.84
+    const v=Math.min(70,speed+(n.speed-speed)*Math.min(1,dt*1.6))
+    n.vx=Math.cos(n.angle)*v;n.vy=Math.sin(n.angle)*v
+    n.x+=n.vx*dt;n.y+=n.vy*dt
+   }
+   paint();frame=requestAnimationFrame(tick)
+  }
+  function sync(){
+   cancelAnimationFrame(frame)
+   if(visible&&!stopped.current){last=performance.now();frame=requestAnimationFrame(tick)}
+  }
+  const media=matchMedia('(prefers-reduced-motion: reduce)')
+  function preference(){stopped.current=media.matches;pause(media.matches);sync()}
+  const observer=new ResizeObserver(resize)
+  const viewport=new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()})
+  function down(e:PointerEvent){
+   if(held||e.button!==0)return
+   const node=nodes.find(n=>n.el.contains(e.target as Node))
+   if(!node)return
+   node.el.setPointerCapture(e.pointerId)
+   node.vx=node.vy=0
+   held={node,id:e.pointerId,dx:node.x-e.clientX,dy:node.y-e.clientY}
+  }
+  function move(e:PointerEvent){
+   if(!held||held.id!==e.pointerId)return
+   held.node.x=e.clientX+held.dx;held.node.y=e.clientY+held.dy
+   paint(12)
+  }
+  function release(e:PointerEvent){if(held?.id===e.pointerId)held=null}
+  resize();observer.observe(host);viewport.observe(host);preference()
+  media.addEventListener('change',preference)
+  host.addEventListener('motionchange',sync)
+  host.addEventListener('pointerdown',down)
+  host.addEventListener('pointermove',move)
+  host.addEventListener('lostpointercapture',release)
+  return ()=>{
+   cancelAnimationFrame(frame);observer.disconnect();viewport.disconnect()
+   media.removeEventListener('change',preference)
+   host.removeEventListener('motionchange',sync)
+   host.removeEventListener('pointerdown',down)
+   host.removeEventListener('pointermove',move)
+   host.removeEventListener('lostpointercapture',release)
+  }
+ },[])
+ return <section id="work" className="wrap blockSection">
  <div className="sectionTitle"><h2>{vi?'Dự án tham gia':'Project ecosystem'}<span>.</span></h2>
  <small style={{color:'#ff7986'}}>{vi?'BẢN MẪU':'PREVIEW'}</small></div>
- <div className="galaxy">
- <div className="wheel" onPointerDown={e=>{
-  if(!e.isPrimary||e.button!==0)return
-  skip.current=false
-  drag.current={x:e.clientX,start:current.current}
- }} onPointerMove={e=>{
-  const g=drag.current
-  if(!g||!e.isPrimary)return
-  const delta=e.clientX-g.x
-  if(!skip.current&&Math.abs(delta)<6)return
-  skip.current=true
-  e.currentTarget.setPointerCapture(e.pointerId)
-  cancelAnimationFrame(frame.current)
-  set(g.start-delta/(e.currentTarget.clientWidth*.225))
- }} onPointerUp={release} onPointerCancel={release} onPointerLeave={release} onLostPointerCapture={e=>{if(e.target===e.currentTarget)release()}}>
- <div className="track"/>
- <div className="readout"><strong>{label(active)}</strong>
- <div>{samples[active].weight>=1.2?(vi?'Hoạt động nhiều':'High activity'):(vi?'Tham gia':'Participating')}</div></div>
- {samples.map(({Icon,logo,weight,color},i)=>{
-  const a=(i-position)*2*Math.PI/total,z=Math.cos(a),scale=.82+.18*z
-  const x=50+40*Math.sin(a),y=50+32*z
-  return <button key={i} type="button" className="orb" aria-label={label(i)} aria-pressed={active===i}
-   style={{left:x+'%',top:y+'%',zIndex:Math.round(20+z*10),color,transform:'translate(-50%,-50%) scale('+scale*weight+')',opacity:.82+.18*z}}
-   onClick={e=>{if(!e.detail||!skip.current)choose(i)}}>
-    {logo?<img src={logo} alt="" draggable={false}/>:<Icon size="48%" strokeWidth={1.75}/>}
-  </button>
- })}
+ <div className="bubblePanel">
+ <div className="bubbleField" ref={field}>
+ {samples.map(({Icon,logo,color},i)=><button key={i} aria-pressed={active===i} aria-label={label(i)} style={{color}} onClick={()=>choose(i)}>
+ {logo?<img draggable={false} alt="" src={logo}/>:<Icon size="48%" strokeWidth={1.65}/>}
+ </button>)}
  </div>
- <div className="ringControls">
- <button aria-label={vi?'Dự án trước':'Previous project'} onClick={()=>rotate(target.current-1)}><ChevronLeft size={20}/></button>
- <span aria-live="polite" aria-atomic="true"><span className="sr-only">{label(active)}</span>{String(active+1).padStart(2,'0')} / {String(total).padStart(2,'0')}</span>
- <button aria-label={vi?'Dự án sau':'Next project'} onClick={()=>rotate(target.current+1)}><ChevronRight size={20}/></button>
- </div>
- <p className="ringHint">{vi?'Kéo để xoay hoặc chạm để chọn. Vòng tròn lớn hơn thể hiện mức độ hoạt động cao hơn.':'Drag to rotate or tap to select. Larger circles indicate more activity.'}</p>
- </div>
+ <div className="bubbleInfo">
+ <div aria-live="polite"><strong>{label(active)}</strong><p>{samples[active].weight>=1.2?(vi?'Hoạt động nhiều':'High activity'):(vi?'Tham gia':'Participating')}</p></div>
+ <button onClick={()=>{stopped.current=!stopped.current;pause(stopped.current);field.current?.dispatchEvent(new Event('motionchange'))}}>
+ {paused?<Play size={16}/>:<Pause size={16}/>}{paused?(vi?'Tiếp tục':'Resume'):(vi?'Tạm dừng':'Pause')}</button>
+ </div></div>
+ <p className="bubbleHint">{vi?'Kéo để di chuyển, chạm để chọn. Bong bóng càng lớn, mức độ hoạt động càng cao.':'Drag to move or tap to select. Larger bubbles indicate more activity.'}</p>
  <style>{`
- .galaxy{background:radial-gradient(ellipse at 50% 54%,#370e18,transparent 65%),#0e0d11;border:1px solid #29242a;border-radius:22px;overflow:hidden;text-align:center}
- .wheel{position:relative;width:min(100%,1020px);height:clamp(335px,39vw,460px);margin:auto;touch-action:pan-y;user-select:none;cursor:grab;isolation:isolate}
- .wheel:active{cursor:grabbing}
- .track,.track:after,.track:before{position:absolute;border:1px solid #ff57664d;border-radius:50%;inset:18% 10%;box-shadow:0 0 25px #ff153015}
- .track:before,.track:after{content:'';inset:7%;border-style:dashed;border-color:#ff869028}
- .track:after{inset:-7%;border-style:solid}
- .readout{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:48%;pointer-events:none}
- .readout strong{font:650 clamp(17px,2.4vw,32px) var(--display);letter-spacing:-.04em}
- .readout div{color:#ffa0aa;font-size:clamp(11px,1.3vw,14px);margin-top:6px}
- .orb,.ringControls button{border-radius:50%;display:grid;place-items:center;border:1px solid #ffffff38}
- .orb{position:absolute;width:clamp(46px,9vw,106px);aspect-ratio:1;transition:box-shadow .25s,border-color .25s;background:radial-gradient(circle at 30% 12%,#ffffff4d,transparent 23%),linear-gradient(145deg,color-mix(in srgb,currentColor 32%,#19151d),#101015 65%);box-shadow:inset 0 0 14px color-mix(in srgb,currentColor 38%,transparent),inset 0 2px 2px #ffffff75,0 8px 18px #0009}
- .orb svg,.orb img{pointer-events:none;filter:drop-shadow(0 0 7px currentColor)}
- .orb img{width:60%;height:60%;object-fit:contain}
- .orb[aria-pressed=true],.orb:hover{border-color:currentColor;box-shadow:inset 0 0 18px color-mix(in srgb,currentColor 40%,transparent),0 0 0 5px #ffffff0b,0 0 32px color-mix(in srgb,currentColor 32%,transparent)}
- .ringControls{display:flex;gap:22px;justify-content:center;align-items:center;margin:14px auto}
- .ringControls button{width:42px;height:42px;background:#16151b}
- .ringControls span{font:14px monospace;color:white}
- .ringHint{max-width:90%;margin:0 auto 26px;font-size:13px}
- @media(max-width:560px){.orb{width:14%}.track{inset:18% 10%}.ringControls{margin-top:0}.readout{width:46%}.ringHint{font-size:12px}}
- `}</style>
- </section>
+ .bubblePanel{border:1px solid #29292d;border-radius:20px;background:#0e0e11;overflow:hidden}
+ .bubbleField{height:clamp(450px,43vw,540px);position:relative;overflow:hidden;background:radial-gradient(ellipse at 46% 60%,#200d15,transparent 70%),#09090c;isolation:isolate}
+ .bubbleField button{position:absolute;top:0;left:0;width:0;height:0;overflow:hidden;will-change:transform;display:grid;place-items:center;border-radius:50%;cursor:grab;touch-action:none;user-select:none;transition:box-shadow .25s;box-shadow:inset 0 0 5px currentColor,inset 0 0 24px color-mix(in srgb,currentColor 50%,transparent),0 3px 10px #0009;background:radial-gradient(ellipse at 33% 12%,#ffffff38,transparent 19%),radial-gradient(circle at 50% 45%,#0a0a10 7%,color-mix(in srgb,currentColor 17%,#08080b) 55%,currentColor 82%)}
+ .bubbleField button:is(:hover,:focus-visible,[aria-pressed=true]){outline:1px solid currentColor;outline-offset:3px;box-shadow:inset 0 0 18px currentColor,0 0 24px color-mix(in srgb,currentColor 35%,transparent)}
+ .bubbleField button:active{cursor:grabbing;z-index:2}
+ .bubbleField svg,.bubbleField img{width:46%;height:46%;pointer-events:none;filter:drop-shadow(0 0 8px currentColor)}
+ .bubbleInfo{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 5%;border-top:1px solid #29292d}
+ .bubbleInfo strong{font:650 clamp(16px,2vw,22px) var(--display)}
+ .bubbleInfo p,.bubbleHint{font-size:13px}
+ .bubbleInfo button{display:flex;align-items:center;gap:6px;border:1px solid #414146;border-radius:10px;font-size:13px;padding:10px 12px;white-space:nowrap}
+ .bubbleHint{text-align:center;margin-top:18px}
+ `}</style></section>
 }
