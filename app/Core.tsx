@@ -87,15 +87,16 @@ export default function Core(){
    })
   }
   const tick=(time:number)=>{
-   if(time-last>32){
-    if(drag===null)clock+=Math.min(64,time-last)/1000
+   if(time>last){
+    if(drag===null)clock+=Math.min(50,time-last)/1000*(reduce.matches ? .22 : .52)
     last=time;draw()
    }
    frame=requestAnimationFrame(tick)
   }
   function sync(){
    cancelAnimationFrame(frame);draw()
-   if(visible&&!reduce.matches)frame=requestAnimationFrame(tick)
+   last=performance.now()
+   if(visible&&!document.hidden)frame=requestAnimationFrame(tick)
   }
   const observer=new IntersectionObserver(([e])=>{visible=e.isIntersecting;sync()})
   observer.observe(host)
@@ -108,9 +109,15 @@ export default function Core(){
   host.addEventListener('pointerdown',start)
   host.addEventListener('pointermove',move)
   host.addEventListener('lostpointercapture',end)
+  host.addEventListener('pointerup',end)
+  host.addEventListener('pointercancel',end)
+  document.addEventListener('visibilitychange',sync)
   reduce.addEventListener('change',sync);sync()
   return ()=>{
    cancelAnimationFrame(frame);observer.disconnect()
+   host.removeEventListener('pointerup',end)
+   host.removeEventListener('pointercancel',end)
+   document.removeEventListener('visibilitychange',sync)
    reduce.removeEventListener('change',sync)
    host.removeEventListener('pointerdown',start)
    host.removeEventListener('pointermove',move)
