@@ -77,9 +77,9 @@ export default function Home(){
  <section id="about" className="wrap blockSection">
  <div className="sectionTitle"><h2>{tr('About me','Về mình')}<span>.</span></h2><small><MapPin size={15}/>{tr('Hanoi, Vietnam','Hà Nội, Việt Nam')}</small></div>
  <div className="areas">{[
- [Blocks,tr('Building','Xây dựng'),tr('I prototype dApps and explore how AI agents could use USDC for payments on Arc.','Mình phát triển nguyên mẫu dApp và tìm hiểu cách tác nhân AI có thể thanh toán bằng USDC trên Arc.')],
- [ScanSearch,tr('Testing','Thử nghiệm'),tr('I test flows like swaps on RocX testnet and share screen recordings of bugs with teams like DECA Labs.','Mình thử các luồng giao dịch như swap trên RocX testnet và gửi video tái hiện lỗi cho các đội ngũ như DECA Labs.')],
- [BookOpen,tr('Writing','Chia sẻ'),tr('I write in English and Vietnamese about liquidity, cross-chain fees and the experience of using Web3 apps.','Mình viết bằng tiếng Anh và tiếng Việt về thanh khoản, phí liên chuỗi và trải nghiệm sử dụng ứng dụng Web3.')]
+ [Blocks,tr('Building','Xây dựng'),tr('I build Web3 communities, develop dApps, and explore practical applications of AI and blockchain technology.','Mình xây dựng cộng đồng Web3, phát triển dApp và khám phá các ứng dụng thực tiễn của AI và công nghệ blockchain.')],
+ [ScanSearch,tr('Testing','Thử nghiệm'),tr('I actively test emerging protocols and decentralized applications, identify issues, and provide actionable feedback to improve product quality and user experience.','Mình tích cực thử nghiệm các giao thức mới và ứng dụng phi tập trung, phát hiện lỗi và đóng góp phản hồi thiết thực nhằm nâng cao chất lượng sản phẩm và trải nghiệm người dùng.')],
+ [BookOpen,tr('Writing','Sáng tạo nội dung'),tr('I create educational and analytical content in English and Vietnamese, making complex Web3 and AI concepts accessible to broader audiences.','Mình sáng tạo nội dung giáo dục và phân tích bằng tiếng Anh và tiếng Việt, giúp những kiến thức phức tạp về Web3 và AI trở nên dễ tiếp cận hơn.')]
  ].map(([Icon,title,body])=>{const Symbol=Icon as typeof Blocks;return <div key={String(title)}><Symbol/><h3>{String(title)}</h3><p>{String(body)}</p></div>})}</div>
  </section>
  </main>
