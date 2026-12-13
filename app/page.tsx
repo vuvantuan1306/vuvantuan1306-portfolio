@@ -1,7 +1,7 @@
 'use client'
 import {useEffect,useState,useRef} from 'react'
-import {projects,groups,writing,dco,xProfile} from './portfolio'
-import {Copy,ArrowDown,ArrowUpRight,ArrowUp,Menu,X,MapPin,Layers,Blocks,ScanSearch,BookOpen} from 'lucide-react'
+import {projects,groups,writing,xProfile} from './portfolio'
+import {Compass,Globe2,PenLine,FlaskConical,Code2,Rocket,Copy,ArrowDown,ArrowUpRight,ArrowUp,Menu,X,MapPin,Layers,Blocks,ScanSearch,BookOpen} from 'lucide-react'
 import {motion,MotionConfig} from 'framer-motion'
 import {portrait} from './portrait'
 import Core from './Core'
@@ -135,13 +135,66 @@ function Contributions({vi}:{vi:boolean}){
  <a className="micro" href={p.proof||p.url} target="_blank" rel="noopener noreferrer">{p.role?(vi?'Xem bài đăng':'View post'):p.name==='ARC'?'PianoPal':(vi?'Mở ứng dụng':'Visit app')}<ArrowUpRight size={16}/></a>
  </div>)}</div></section>
 }
+const stages=[
+ [Compass,'Discovery','Khám phá','My journey began with curiosity about blockchain, decentralization, and the possibilities of a more open digital world.','Mình đến với Web3 vì tò mò về blockchain, cách các mạng phi tập trung vận hành và những gì một thế giới số cởi mở hơn có thể mang lại.'],
+ [Globe2,'Community Engagement','Kết nối cộng đồng','I joined Web3 communities around the world, took part in events, and met people who shared my curiosity.','Mình tham gia các cộng đồng Web3 trên thế giới, dự các buổi giao lưu và làm quen với những người cùng sở thích.'],
+ [PenLine,'Content Creation','Sáng tạo nội dung','I started writing in English and Vietnamese to share my research and make complex Web3 concepts easier to understand.','Mình bắt đầu viết bằng tiếng Anh và tiếng Việt để chia sẻ những gì mình tìm hiểu và giải thích các khái niệm Web3 phức tạp bằng ngôn ngữ gần gũi.'],
+ [FlaskConical,'Testing & Contribution','Thử nghiệm và đóng góp','I explore new protocols, test dApps, and show teams how to reproduce the issues I find.','Mình trải nghiệm các giao thức mới, thử nghiệm dApp và ghi lại từng bước để đội ngũ phát triển có thể tái hiện lỗi.'],
+ [Code2,'Building & Innovation','Xây dựng và đổi mới','I turn ideas into working dApps and explore how AI and blockchain can work together.','Mình biến ý tưởng thành những dApp có thể sử dụng được và thử nghiệm cách kết hợp AI với blockchain.'],
+ [Rocket,'Continuous Evolution','Tiếp tục phát triển','I keep learning from the people I meet and looking for new ways to build useful tools with Web3 communities.','Mình tiếp tục học hỏi từ những người mình gặp và tìm cách cùng cộng đồng Web3 xây dựng những công cụ hữu ích.']
+] as const
+function Journey({vi}:{vi:boolean}){
+ const root=useRef<HTMLElement>(null)
+ useEffect(()=>{
+  const el=root.current!,intro=el.querySelector('div')!,list=el.querySelector('ol')!
+  let frame=0
+  function update(){
+   frame=0
+   const box=list.getBoundingClientRect()
+   const offset=innerWidth>960 && innerHeight>intro.offsetHeight+180?Math.max(0,Math.min(136-box.top,box.height-intro.offsetHeight)):0
+   intro.style.transform='translateY('+offset+'px)'
+   list.style.setProperty('--progress',String(Math.min(1,Math.max(0,(innerHeight*.67-box.top)/box.height))))
+  }
+  function schedule(){if(!frame)frame=requestAnimationFrame(update)}
+  const observer=new ResizeObserver(schedule)
+  observer.observe(el);observer.observe(document.body)
+  window.addEventListener('scroll',schedule,{passive:true})
+  window.addEventListener('resize',schedule)
+  update()
+  return ()=>{observer.disconnect();window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);cancelAnimationFrame(frame)}
+ },[])
+ return <section ref={root} id="journey" className="wrap blockSection journey">
+ <style>{`
+ #journey{align-items:start;gap:clamp(36px,5vw,80px)}
+ #journey>div p{margin-top:18px;max-width:38ch;font-size:17px;line-height:1.75}
+ #journey ol{position:relative;isolation:isolate;mask-image:none}
+ #journey ol:before,#journey ol:after{content:'';position:absolute;left:26px;top:24px;bottom:-18px;width:2px;background:linear-gradient(#692331,#65202c 88%,transparent);z-index:-1}
+ #journey ol:after{background:linear-gradient(#b51d3a,#ff3956 88%,#ff8996 96%,transparent);box-shadow:0 0 12px #ff224744;transform:scaleY(var(--progress,0));transform-origin:top;mask-image:linear-gradient(black 88%,transparent)}
+ #journey li{position:relative;padding:0 0 44px 82px}
+ #journey li:last-child{padding-bottom:22px}
+ #journey h3{display:block;line-height:1.25;margin-bottom:9px}
+ #journey small{font:600 12px/1.3 monospace;letter-spacing:.12em;margin-bottom:7px}
+ #journey .jIcon{position:absolute;left:0;top:1px;width:54px;height:54px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(145deg,#92223a,#390916 56%,#661428);border:1px solid #ff607977;box-shadow:inset 1px 2px 3px #ffffff40,inset -2px -3px 6px #26000d,0 4px #270b11,0 6px 20px #f6224222;transition:.35s}
+ #journey .jIcon svg{color:#ffdce2;filter:drop-shadow(0 2px 3px #ff3258)}
+ #journey li:hover .jIcon{transform:perspective(180px) translateY(-4px) rotateY(-14deg);box-shadow:inset 1px 2px 4px #fff5,0 4px #661327,0 0 26px #ff224766}
+ #journey .jStatus{display:flex;align-items:center;gap:10px;margin:22px 0 0;font-size:11px}
+ #journey .jStatus:before{content:'';width:7px;height:7px;border-radius:50%;background:#ff3854;animation:jBeat 2.6s ease-out infinite}
+ @keyframes jBeat{0%,42%,100%{box-shadow:0 0 7px #ff2447}18%,55%{box-shadow:0 0 0 5px #ff244729,0 0 15px #ff2447}}
+ @media(max-width:960px){#journey{grid-template-columns:1fr}#journey>div p{max-width:60ch}}
+ @media(max-width:560px){#journey .jIcon{width:42px;height:42px;border-radius:13px}#journey ol:before,#journey ol:after{left:20px}#journey li{padding:0 0 34px 60px}#journey h3{font-size:21px}#journey .jStatus{letter-spacing:.06em}}
+ @media(prefers-reduced-motion:reduce){#journey li,#journey .jIcon,#journey>div{opacity:1!important;transform:none!important;transition:none}#journey .jStatus:before{animation:none}#journey ol:after{transform:none}}
+ `}</style>
+ <div><h2>{vi?'Hành trình Web3 của mình':'My Web3 Journey'}<span>.</span></h2>
+ <p>{vi?'Từ tò mò đến đóng góp. Mình học hỏi, xây dựng và chia sẻ những điều hữu ích cùng cộng đồng Web3.':'From curiosity to contribution. A continuous journey of learning, building, and creating value in Web3.'}</p></div>
+ <ol>{stages.map(([Icon,en,vn,body,translation],i)=>
+ <motion.li key={en} initial={{opacity:0,y:16}} whileInView={{opacity:1,y:0}} viewport={{once:true,amount:.12}} transition={{duration:.48,ease:'easeOut'}}>
+ <span className="jIcon" aria-hidden="true"><Icon size={23} strokeWidth={1.7}/></span>
+ <small>0{i+1}</small><h3>{vi?vn:en}</h3><p>{vi?translation:body}</p>
+ {i===5&&<small className="jStatus">{vi?'HÀNH TRÌNH VẪN TIẾP DIỄN':'JOURNEY IN PROGRESS'}</small>}
+ </motion.li>)}</ol></section>
+}
 function Highlights({vi}:{vi:boolean}){
  const idx=vi?1:0
- const events=[
- ['01.08.2026','Dlicom',vi?'Đạt vai trò DCO sau hành trình từ Dliever đến Dcoded.':'Earned the DCO role after progressing from Dliever to Dcoded.',dco],
- ['11.12.2026','Arc Vietnam',vi?'Chia sẻ buổi Office Hours về cập nhật khu vực và demo sản phẩm.':'Shared the community Office Hours session on regional updates and live demos.',xProfile+'/status/2131395781223682255'],
- ['12.12.2026',vi?'Hạ tầng AI':'AI infrastructure',vi?'Viết về vai trò của GPU trong suy luận AI thời gian thực.':'Published a piece on GPUs and real-time AI inference.',writing[0].url]
- ]
  return <>
  <section id="writing" className="wrap blockSection">
  <div className="sectionTitle"><h2>{vi?'Bài viết nổi bật':'Featured writing'}<span>.</span></h2><a href={xProfile} target="_blank" rel="noopener noreferrer">{vi?'Xem trên X':'More on X'}<ArrowUpRight size={16}/></a></div>
@@ -153,8 +206,7 @@ function Highlights({vi}:{vi:boolean}){
  <circle key={j} cx={60+8.7*j} cy={70+Math.sin(j*.25)*25} r={11+j*.97} stroke={j%5?'#ff4b69aa':'#ffd0bb'}/>)}
  </svg>
  <div><small>{p.topic} · {p.date}</small><h3>{p.title[idx]}</h3><p>{p.body[idx]}</p></div><ArrowUpRight className="storyArrow" size={17}/></a>)}</div></section>
- <section id="journey" className="wrap blockSection journey"><h2>{vi?'Hành trình Web3':'Web3 journey'}<span>.</span></h2>
- <div>{events.map(([date,title,body,url])=><a key={url} href={url} target="_blank" rel="noopener noreferrer"><small>{date}</small><h3>{title}<ArrowUpRight size={16}/></h3><p>{body}</p></a>)}</div></section>
+ <Journey vi={vi}/>
  </>
 }
 const projectHandles:Record<string,string|undefined>={
