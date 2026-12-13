@@ -321,7 +321,16 @@ function ProjectRoles({vi,name}:{vi:boolean,name:string}){
 
  </details>
 }
+const joinLinks:Record<string,string|undefined>={
+  "ARK": "https://arkadian.world/?ref=vuvantuan1306-774",
+  "RocX": "https://rocx-testnet.com/app/my-page/referral?ref=3877C6J4",
+  "Deca": "https://app.decalabs.ai/join?next=/rewards&ref=rwxVzZF2gWcAFncR4_9izOJA",
+  "Elyon Chain": "https://airdrop.elyon.network/r/AWNYJ7U",
+  "Bullgem": "https://gem.bullshot.io/r/0x81a1918d",
+  "Alphio": "https://alphio.ai/?ref=L8ZHERMW&channelId=42"
+}
 function ProjectDetails({item,vi,onDismiss}:{item:typeof projects[number],vi:boolean,onDismiss:()=>void}){
+ const join=joinLinks[item.name]
  const handle=projectHandles[item.name]
  const ref=useRef<HTMLDialogElement>(null)
  useEffect(()=>{
@@ -334,10 +343,20 @@ function ProjectDetails({item,vi,onDismiss}:{item:typeof projects[number],vi:boo
  <img alt="" width="72" height="72" src={logos[item.name]}/>
  <h3 id="projectTitle">{item.name}</h3><small>{vi?groups[item.group]:item.group}{item.role?' · '+item.role:''}</small>
  {item.note&&<p>{item.note[vi?1:0]}</p>}
- <div className="detailLinks">
+ <div className={join?'detailLinks withJoin':'detailLinks'}>
  {item.url&&<a href={item.url} target="_blank" rel="noopener noreferrer">{vi?'Trang dự án':'Website'}<ArrowUpRight size={16}/></a>}
  {item.proof&&<a href={item.proof} target="_blank" rel="noopener noreferrer">{item.name==='ARC'?'PianoPal':vi?'Đọc bài viết':'Read post'}<ArrowUpRight size={16}/></a>}
  {handle&&<a title={'@'+handle} href={'https://x.com/search?q='+encodeURIComponent('from:vuvantuan1306 "@'+handle+'" -filter:replies -filter:retweets')+'&src=typed_query&f=live'} target="_blank" rel="noopener noreferrer">{vi?'Tìm bài trên X':'Search my X posts'}<ArrowUpRight size={16}/></a>}
+ {join&&<>
+ <a className="joinProject" href={join} target="_blank" rel="noopener noreferrer sponsored">{vi?'Tham gia':'Join'}<ArrowUpRight size={16}/></a>
+ <style>{`
+ .detailLinks.withJoin{gap:10px 14px}
+ .detailLinks.withJoin a{gap:5px;white-space:nowrap}
+ .detailLinks a.joinProject{background:#d91937;color:white;padding:10px 15px;border-radius:10px;transition:box-shadow .2s,background .2s}
+ .detailLinks .joinProject svg{color:inherit}
+ .detailLinks .joinProject:is(:hover,:focus-visible){background:#ed2341;box-shadow:0 0 18px #ff304d60}
+ @media(max-width:500px){.detailLinks.withJoin{gap:10px 12px}.detailLinks.withJoin a{font-size:13px}.detailLinks a.joinProject{padding:10px 13px}}
+ `}</style></>}
  </div><ProjectRoles vi={vi} name={item.name}/></div></dialog>
 }
 
