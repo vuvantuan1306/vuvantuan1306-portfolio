@@ -146,13 +146,11 @@ const stages=[
 function Journey({vi}:{vi:boolean}){
  const root=useRef<HTMLElement>(null)
  useEffect(()=>{
-  const el=root.current!,intro=el.querySelector('div')!,list=el.querySelector('ol')!
+  const el=root.current!,list=el.querySelector('ol')!
   let frame=0
   function update(){
    frame=0
    const box=list.getBoundingClientRect()
-   const offset=innerWidth>960 && innerHeight>intro.offsetHeight+180?Math.max(0,Math.min(136-box.top,box.height-intro.offsetHeight)):0
-   intro.style.transform='translateY('+offset+'px)'
    list.style.setProperty('--progress',String(Math.min(1,Math.max(0,(innerHeight*.67-box.top)/box.height))))
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(update)}
@@ -165,14 +163,18 @@ function Journey({vi}:{vi:boolean}){
  },[])
  return <section ref={root} id="journey" className="wrap blockSection journey">
  <style>{`
- #journey{align-items:start;gap:clamp(36px,5vw,80px)}
- #journey>div p{margin-top:18px;max-width:38ch;font-size:17px;line-height:1.75}
+ #journey{display:block}
+ #journey>div{margin-bottom:32px}
+ #journey>div p{margin-top:12px;max-width:60ch;font-size:17px;line-height:1.75}
  #journey ol{position:relative;isolation:isolate;mask-image:none}
  #journey ol:before,#journey ol:after{content:'';position:absolute;left:26px;top:24px;bottom:-18px;width:2px;background:linear-gradient(#692331,#65202c 88%,transparent);z-index:-1}
  #journey ol:after{background:linear-gradient(#b51d3a,#ff3956 88%,#ff8996 96%,transparent);box-shadow:0 0 12px #ff224744;transform:scaleY(var(--progress,0));transform-origin:top;mask-image:linear-gradient(black 88%,transparent)}
- #journey li{position:relative;padding:0 0 44px 82px}
+ #journey li{position:relative;padding:0 0 28px 72px}
+ #journey li p{line-height:1.65}
  #journey li:last-child{padding-bottom:22px}
- #journey h3{display:block;line-height:1.25;margin-bottom:9px}
+ #journey h3{display:inline;font-size:22px;line-height:1.25;margin:0}
+ #journey li p{margin-top:7px}
+ #journey li>small:first-of-type{display:inline;margin-right:10px;vertical-align:3px}
  #journey small{font:600 12px/1.3 monospace;letter-spacing:.12em;margin-bottom:7px}
  #journey .jIcon{position:absolute;left:0;top:1px;width:54px;height:54px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(145deg,#92223a,#390916 56%,#661428);border:1px solid #ff607977;box-shadow:inset 1px 2px 3px #ffffff40,inset -2px -3px 6px #26000d,0 4px #270b11,0 6px 20px #f6224222;transition:.35s}
  #journey .jIcon svg{color:#ffdce2;filter:drop-shadow(0 2px 3px #ff3258)}
@@ -180,8 +182,18 @@ function Journey({vi}:{vi:boolean}){
  #journey .jStatus{display:flex;align-items:center;gap:10px;margin:22px 0 0;font-size:11px}
  #journey .jStatus:before{content:'';width:7px;height:7px;border-radius:50%;background:#ff3854;animation:jBeat 2.6s ease-out infinite}
  @keyframes jBeat{0%,42%,100%{box-shadow:0 0 7px #ff2447}18%,55%{box-shadow:0 0 0 5px #ff244729,0 0 15px #ff2447}}
- @media(max-width:960px){#journey{grid-template-columns:1fr}#journey>div p{max-width:60ch}}
- @media(max-width:560px){#journey .jIcon{width:42px;height:42px;border-radius:13px}#journey ol:before,#journey ol:after{left:20px}#journey li{padding:0 0 34px 60px}#journey h3{font-size:21px}#journey .jStatus{letter-spacing:.06em}}
+ @media(min-width:960px){
+ #journey{padding-block:50px 52px}
+ #journey>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5%;align-items:center;margin-bottom:38px}
+ #journey>div p{margin:0;font-size:16px;line-height:1.65}
+ #journey ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:5%;grid-template-rows:repeat(3,auto);grid-auto-flow:column}
+ #journey ol:before,#journey ol:after{mask-image:linear-gradient(black 79%,transparent);box-shadow:none;overflow:visible}
+ #journey ol:before,#journey ol:after{background:linear-gradient(#702034,#702034) left/2px 100% no-repeat,linear-gradient(#702034,#702034) right/2px 100% no-repeat;width:calc(52.5% + 2px)}
+ #journey ol:after{background:linear-gradient(#b51d3a,#ff526c) left/2px 100% no-repeat,linear-gradient(#b51d3a,#ff526c) right/2px 100% no-repeat;filter:drop-shadow(0 0 5px #ff224780)}
+ #journey li:nth-child(3),#journey li:last-child{padding-bottom:0}
+ #journey .jStatus{margin-top:14px}
+ }
+ @media(max-width:560px){#journey .jIcon{width:42px;height:42px;border-radius:13px}#journey ol:before,#journey ol:after{left:20px}#journey li{padding:0 0 24px 56px}#journey h3{font-size:19px}#journey li>small:first-of-type{vertical-align:2px;margin-right:7px}#journey .jStatus{letter-spacing:.06em}}
  @media(prefers-reduced-motion:reduce){#journey li,#journey .jIcon,#journey>div{opacity:1!important;transform:none!important;transition:none}#journey .jStatus:before{animation:none}#journey ol:after{transform:none}}
  `}</style>
  <div><h2>{vi?'Hành trình Web3 của mình':'My Web3 Journey'}<span>.</span></h2>
