@@ -174,7 +174,9 @@ const projectHandles:Record<string,string|undefined>={
  "Rayls": "RaylsLabs",
  "OptimAi Network": "OptimaiNetwork",
  "IOPn Network": "iopn_io",
- "RocX": "RocX_official"
+ "RocX": "RocX_official",
+ "Bullgem": "Bullshot911",
+ "Actum": "Actum_AI"
 }
 function ProjectDetails({item,vi,onDismiss}:{item:typeof projects[number],vi:boolean,onDismiss:()=>void}){
  const handle=projectHandles[item.name]
