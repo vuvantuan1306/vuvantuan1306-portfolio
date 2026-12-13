@@ -194,7 +194,7 @@ function ProjectDetails({item,vi,onDismiss}:{item:typeof projects[number],vi:boo
  <div className="detailLinks">
  {item.url&&<a href={item.url} target="_blank" rel="noopener noreferrer">{vi?'Trang dự án':'Website'}<ArrowUpRight size={16}/></a>}
  {item.proof&&<a href={item.proof} target="_blank" rel="noopener noreferrer">{item.name==='ARC'?'PianoPal':vi?'Đọc bài viết':'Read post'}<ArrowUpRight size={16}/></a>}
- {handle&&<a title={'@'+handle} href={'https://x.com/search?q='+encodeURIComponent('from:vuvantuan1306 @'+handle+' -filter:replies -filter:retweets')+'&src=typed_query&f=live'} target="_blank" rel="noopener noreferrer">{vi?'Tìm bài trên X':'Search my X posts'}<ArrowUpRight size={16}/></a>}
+ {handle&&<a title={'@'+handle} href={'https://x.com/search?q='+encodeURIComponent('from:vuvantuan1306 "@'+handle+'" -filter:replies -filter:retweets')+'&src=typed_query&f=live'} target="_blank" rel="noopener noreferrer">{vi?'Tìm bài trên X':'Search my X posts'}<ArrowUpRight size={16}/></a>}
  </div></div></dialog>
 }
 
