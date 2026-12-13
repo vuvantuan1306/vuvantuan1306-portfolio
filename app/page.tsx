@@ -1,6 +1,7 @@
 'use client'
 import {useEffect,useState,useRef} from 'react'
-import {Compass,Cloud,Globe,Waypoints,Zap,Flame,Gem,Waves,Orbit,Hexagon,Triangle,Diamond,Aperture,Atom,Box,Infinity as Loop,ArrowDown,ArrowUpRight,ArrowUp,Menu,X,MapPin,Layers,Blocks,ScanSearch,BookOpen} from 'lucide-react'
+import {projects,groups,writing,dco,xProfile} from './portfolio'
+import {Copy,ArrowDown,ArrowUpRight,ArrowUp,Menu,X,MapPin,Layers,Blocks,ScanSearch,BookOpen} from 'lucide-react'
 import {motion,MotionConfig} from 'framer-motion'
 import {portrait} from './portrait'
 import Core from './Core'
@@ -17,8 +18,8 @@ function Social({vi}:{vi:boolean}){
  ] as const
  return <section id="contact" className="wrap blockSection">
  <h2>{vi?'Kết nối với tôi':'Connect with me'}<span>.</span></h2>
- <div className="channels">{links.map(([name,url,tint,icon])=>
- <a key={name} href={url} target="_blank" rel="noopener noreferrer" style={{'--tint':tint} as React.CSSProperties}>
+ <CopyProfile vi={vi}/><div className="channels">{links.map(([name,url,tint,icon])=>
+ <a key={name} data-handle={name==='Discord'?'871903427649753119':'@vuvantuan1306'} onPointerMove={e=>{const r=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty('--px',(e.clientX-r.left)+'px');e.currentTarget.style.setProperty('--py',(e.clientY-r.top)+'px')}} href={url} target="_blank" rel="noopener noreferrer" style={{'--tint':tint} as React.CSSProperties}>
  <i aria-hidden="true">{icon}</i><b>{name}</b><ArrowUpRight size={16} aria-hidden="true"/>
  </a>)}</div>
  <style>{`
@@ -55,6 +56,7 @@ export default function Home(){
  <div className="flex items-center gap-5"><button className="language" aria-label={tr('Chuyển sang tiếng Việt','Switch to English')} onClick={()=>{localStorage.setItem('lang',vi?'en':'vi');lang(!vi)}}><b className={!vi?'bright':''}>EN</b> / <b className={vi?'bright':''}>VI</b></button>
  <a href="#contact" className="outlineBtn" onClick={()=>toggle(false)}>{tr("Let's talk","Liên hệ")} <ArrowUpRight size={17}/></a>
  <button className="mobile" aria-label="Menu" aria-expanded={open} onClick={()=>toggle(!open)}>{open?<X/>:<Menu/>}</button></div></div></header>
+ <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({'@context':'https://schema.org','@type':'Person',name:'vuvantuan1306',url:'https://vuvantuan1306.vercel.app/',jobTitle:'Web3 Content Creator & Community Builder',knowsLanguage:['en','vi'],sameAs:[xProfile,linked,gh,'https://t.me/vuvantuan1306','https://discord.com/users/871903427649753119']})}}/>
  <main id="home"><section className="hero wrap">
  <motion.div initial={{y:12}} animate={{y:0}} transition={{duration:.7}} className="intro">
  <div className="status"><i/>{tr('Open to collaboration','Sẵn sàng hợp tác')}</div>
@@ -65,15 +67,18 @@ export default function Home(){
  </motion.div>
  <div className="art"><div className="gridlines"/><Core/></div>
  </section>
+ <Stats vi={vi}/>
  <Social vi={vi}/>
  <ProjectBubbles vi={vi}/>
- <section className="wrap blockSection">
+ <Contributions vi={vi}/>
+ <section id="built" className="wrap blockSection">
  <div className="sectionTitle"><h2>{tr('Selected work','Dự án nổi bật')}<span>.</span></h2></div>
  <article><a href="https://pianopal.xyz/" style={{display:'grid',alignItems:'center',background:'#f6efff'}}><img src={pianoCover} width={1475} height={711} className="w-full h-auto" loading="lazy" alt={tr('PianoPal homepage with a bear playing a purple keyboard','Trang chủ PianoPal với chú gấu chơi đàn piano tím')}/></a>
- <div className="info"><div className="tag">01 &nbsp; / &nbsp; DAPP</div><h3>PianoPal</h3>
+ <div className="info"><div className="tag">01 &nbsp; / &nbsp; DAPP</div><h3>PianoPal</h3><small>{vi?"Người tạo & phát triển":"Creator & Developer"} · {vi?"Đang hoạt động":"Live"}</small><div className="chips">{["Arc","NFT","Web3",vi?"Âm nhạc":"Music",vi?"Giáo dục":"Education"].map(x=><b key={x}>{x}</b>)}</div>
  <p>{tr('I built PianoPal so anyone can practice piano in a browser, earn points as they learn, and collect NFT certificates on Arc.','Mình xây dựng PianoPal để mọi người có thể luyện piano ngay trên trình duyệt, tích điểm khi học và nhận chứng chỉ NFT trên Arc.')}</p>
  <a href="https://pianopal.xyz/">{tr('Visit PianoPal','Mở PianoPal')} <ArrowUpRight size={18}/></a></div></article>
  </section>
+ <Highlights vi={vi}/>
  <section id="about" className="wrap blockSection">
  <div className="sectionTitle"><h2>{tr('About me','Về mình')}<span>.</span></h2><small><MapPin size={15}/>{tr('Hanoi, Vietnam','Hà Nội, Việt Nam')}</small></div>
  <div className="areas">{[
@@ -81,9 +86,94 @@ export default function Home(){
  [ScanSearch,tr('Testing','Thử nghiệm'),tr('I actively test emerging protocols and decentralized applications, identify issues, and provide actionable feedback to improve product quality and user experience.','Mình tích cực thử nghiệm các giao thức mới và ứng dụng phi tập trung, phát hiện lỗi và đóng góp phản hồi thiết thực nhằm nâng cao chất lượng sản phẩm và trải nghiệm người dùng.')],
  [BookOpen,tr('Writing','Sáng tạo nội dung'),tr('I create educational and analytical content in English and Vietnamese, making complex Web3 and AI concepts accessible to broader audiences.','Mình sáng tạo nội dung giáo dục và phân tích bằng tiếng Anh và tiếng Việt, giúp những kiến thức phức tạp về Web3 và AI trở nên dễ tiếp cận hơn.')]
  ].map(([Icon,title,body])=>{const Symbol=Icon as typeof Blocks;return <div key={String(title)}><Symbol/><h3>{String(title)}</h3><p>{String(body)}</p></div>})}</div>
+ <div className="chips skills">{(vi?['Xây dựng cộng đồng','Sáng tạo nội dung','Nghiên cứu blockchain','Công cụ AI','Phát triển dApp','Phản hồi sản phẩm','Thử nghiệm testnet','Truyền thông xã hội','Giáo dục Web3']:['Community building','Content creation','Blockchain research','AI tools','dApp development','Product feedback','Testnet testing','Social media','Web3 education']).map(skill=><b key={skill}>{skill}</b>)}</div>
  </section>
  </main>
- <footer className="wrap flex justify-between items-center"><Brand/><a href="#home">{tr('Back to top','Về đầu trang')} <ArrowUp size={16}/></a></footer></MotionConfig>
+ <footer className="wrap flex justify-between items-center"><Brand/><div className="footLinks"><small>© {new Date().getFullYear()}</small><a href="#contributions">{vi?"Đóng góp":"Contributions"}</a><a href="#writing">{vi?"Bài viết":"Writing"}</a><a href="#journey">{vi?"Hành trình":"Journey"}</a></div><a href="#home">{tr('Back to top','Về đầu trang')} <ArrowUp size={16}/></a></footer></MotionConfig>
+}
+
+function Stats({vi}:{vi:boolean}){
+ const ref=useRef<HTMLDivElement>(null)
+ const [ratio,setRatio]=useState(1)
+ useEffect(()=>{
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  let id=0
+  const obs=new IntersectionObserver(([e])=>{
+   if(!e.isIntersecting)return
+   obs.disconnect()
+   const start=performance.now()
+   function run(t:number){
+    const k=Math.min(1,Math.max(0,(t-start)/850))
+    setRatio(1-(1-k)**3)
+    if(k<1)id=requestAnimationFrame(run)
+   }
+   id=requestAnimationFrame(run)
+  })
+  obs.observe(ref.current!)
+  return ()=>{obs.disconnect();cancelAnimationFrame(id)}
+ },[])
+ return <div ref={ref} className="metrics wrap">{[projects.length,1,2].map((n,i)=>
+ <a key={i} href={['#work','#built','#writing'][i]}><strong>{Math.round(ratio*n)}</strong>{(vi?['Dự án Web3','dApp đã xây dựng','Ngôn ngữ viết']:['Web3 projects','dApp built','Writing languages'])[i]}</a>)}</div>
+}
+function CopyProfile({vi}:{vi:boolean}){
+ const [copied,change]=useState(false)
+ const [manual,show]=useState(false)
+ return <div className="copyLine"><button onClick={async()=>{
+  try{await navigator.clipboard.writeText('https://vuvantuan1306.vercel.app/');change(true);setTimeout(()=>change(false),2000)}
+  catch{show(true)}
+ }}><Copy size={15}/><span aria-live="polite">{copied?(vi?'Đã sao chép':'Copied'):(vi?'Sao chép link hồ sơ':'Copy profile link')}</span></button>
+ {manual&&<input aria-label="URL" readOnly value="https://vuvantuan1306.vercel.app/" onFocus={e=>e.target.select()}/>}</div>
+}
+function Contributions({vi}:{vi:boolean}){
+ const idx=vi?1:0
+ return <section id="contributions" className="wrap blockSection">
+ <div className="sectionTitle"><h2>{vi?'Vai trò & đóng góp':'Roles & contributions'}<span>.</span></h2></div>
+ <div className="roleList">{projects.filter(p=>p.role||p.name==='ARC'||p.name==='Deca').sort((a,b)=>Number(!!b.role)-Number(!!a.role)).map(p=>
+ <div className="roleRow" key={p.name}>
+ <div><img src={logos[p.name]} width="44" height="44" alt=""/><div><h3>{p.name}</h3><small>{p.role||(p.name==='ARC'?(vi?'Phát triển dApp':'dApp development'):(vi?'Thử nghiệm sản phẩm':'Product testing'))}</small></div></div>
+ <p>{p.note?.[idx]}</p>
+ <a className="micro" href={p.proof||p.url} target="_blank" rel="noopener noreferrer">{p.role?(vi?'Xem bài đăng':'View post'):p.name==='ARC'?'PianoPal':(vi?'Mở ứng dụng':'Visit app')}<ArrowUpRight size={16}/></a>
+ </div>)}</div></section>
+}
+function Highlights({vi}:{vi:boolean}){
+ const idx=vi?1:0
+ const events=[
+ ['01.08.2026','Dlicom',vi?'Đạt vai trò DCO sau hành trình từ Dliever đến Dcoded.':'Earned the DCO role after progressing from Dliever to Dcoded.',dco],
+ ['11.12.2026','Arc Vietnam',vi?'Chia sẻ buổi Office Hours về cập nhật khu vực và demo sản phẩm.':'Shared the community Office Hours session on regional updates and live demos.',xProfile+'/status/2131395781223682255'],
+ ['12.12.2026',vi?'Hạ tầng AI':'AI infrastructure',vi?'Viết về vai trò của GPU trong suy luận AI thời gian thực.':'Published a piece on GPUs and real-time AI inference.',writing[0].url]
+ ]
+ return <>
+ <section id="writing" className="wrap blockSection">
+ <div className="sectionTitle"><h2>{vi?'Bài viết nổi bật':'Featured writing'}<span>.</span></h2><a href={xProfile} target="_blank" rel="noopener noreferrer">{vi?'Xem trên X':'More on X'}<ArrowUpRight size={16}/></a></div>
+ <div className="storyGrid">{writing.map((p,i)=><a className="story" key={p.url} href={p.url} target="_blank" rel="noopener noreferrer">
+ <svg aria-hidden="true" viewBox="0 0 360 140" width="100%" fill="none">
+ {Array.from({length:29},(_,j)=>i===0?
+ <rect key={j} x={75+j*3.4} y={-43+j*3} width="115" height="100" rx="12" transform="rotate(-25 180 70)" stroke={j%5?'#ff456899':'#ffc8ba'}/>:
+ i===1?<path key={j} d={'M-5 '+(130-j*3)+' C100 '+(135-j*8)+' 199 '+(j*10)+' 370 '+(100-j*4)} stroke={j%7?'#ff687966':'#ffe2c6'}/>:
+ <circle key={j} cx={60+8.7*j} cy={70+Math.sin(j*.25)*25} r={11+j*.97} stroke={j%5?'#ff4b69aa':'#ffd0bb'}/>)}
+ </svg>
+ <div><small>{p.topic} · {p.date}</small><h3>{p.title[idx]}</h3><p>{p.body[idx]}</p></div><ArrowUpRight className="storyArrow" size={17}/></a>)}</div></section>
+ <section id="journey" className="wrap blockSection journey"><h2>{vi?'Hành trình Web3':'Web3 journey'}<span>.</span></h2>
+ <div>{events.map(([date,title,body,url])=><a key={url} href={url} target="_blank" rel="noopener noreferrer"><small>{date}</small><h3>{title}<ArrowUpRight size={16}/></h3><p>{body}</p></a>)}</div></section>
+ </>
+}
+function ProjectDetails({item,vi,onDismiss}:{item:typeof projects[number],vi:boolean,onDismiss:()=>void}){
+ const ref=useRef<HTMLDialogElement>(null)
+ useEffect(()=>{
+  const d=ref.current!,old=document.body.style.overflow
+  d.showModal();document.body.style.overflow='hidden'
+  return ()=>{document.body.style.overflow=old;d.close()}
+ },[])
+ return <dialog className="detail" ref={ref} aria-labelledby="projectTitle" onCancel={onDismiss} onClick={e=>{if(e.target===e.currentTarget)onDismiss()}}>
+ <div><button className="closeDetail" aria-label={vi?'Đóng':'Close'} onClick={onDismiss}><X size={20}/></button>
+ <img alt="" width="72" height="72" src={logos[item.name]}/>
+ <h3 id="projectTitle">{item.name}</h3><small>{vi?groups[item.group]:item.group}{item.role?' · '+item.role:''}</small>
+ {item.note&&<p>{item.note[vi?1:0]}</p>}
+ <div className="detailLinks">
+ {item.url&&<a href={item.url} target="_blank" rel="noopener noreferrer">{vi?'Trang dự án':'Website'}<ArrowUpRight size={16}/></a>}
+ {item.proof&&<a href={item.proof} target="_blank" rel="noopener noreferrer">{item.name==='ARC'?'PianoPal':vi?'Đọc bài viết':'Read post'}<ArrowUpRight size={16}/></a>}
+ <a href={'https://x.com/search?q='+encodeURIComponent('from:vuvantuan1306 "'+item.name+'"')} target="_blank" rel="noopener noreferrer">{vi?'Tìm bài trên X':'Search my X posts'}<ArrowUpRight size={16}/></a>
+ </div></div></dialog>
 }
 
 const logos:Record<string,string>={
@@ -108,14 +198,12 @@ const logos:Record<string,string>={
  "Berachain": "data:image/png;base64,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",
  "Deca": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHBhdGggZD0iTTQxLjQ5IDIuNzhMNTYuODUgMTMuOTRMNjIuNzIgMzIuMDBMNTYuODUgNTAuMDZMNDEuNDkgNjEuMjJMMjIuNTEgNjEuMjJMNy4xNSA1MC4wNkwxLjI4IDMyLjAwTDcuMTUgMTMuOTRMMjIuNTEgMi43OFoiIGZpbGw9IiMxQTNGQzAiLz48cGF0aCBkPSJNMzIuMDAgMzIuMDBMNDAuNTQgNS43MUw1NC4zNyAxNS43NVoiIGZpbGw9IiMyQTUyRDQiLz48cGF0aCBkPSJNMzIuMDAgMzIuMDBMNTQuMzcgMTUuNzVMNTkuNjUgMzIuMDBaIiBmaWxsPSIjMUEzRkMwIi8+PHBhdGggZD0iTTMyLjAwIDMyLjAwTDU5LjY1IDMyLjAwTDU0LjM3IDQ4LjI1WiIgZmlsbD0iIzJBNTJENCIvPjxwYXRoIGQ9Ik0zMi4wMCAzMi4wMEw1NC4zNyA0OC4yNUw0MC41NCA1OC4yOVoiIGZpbGw9IiMxQTNGQzAiLz48cGF0aCBkPSJNMzIuMDAgMzIuMDBMNDAuNTQgNTguMjlMMjMuNDYgNTguMjlaIiBmaWxsPSIjMkE1MkQ0Ii8+PHBhdGggZD0iTTMyLjAwIDMyLjAwTDIzLjQ2IDU4LjI5TDkuNjMgNDguMjVaIiBmaWxsPSIjMUEzRkMwIi8+PHBhdGggZD0iTTMyLjAwIDMyLjAwTDkuNjMgNDguMjVMNC4zNSAzMi4wMFoiIGZpbGw9IiMyQTUyRDQiLz48cGF0aCBkPSJNMzIuMDAgMzIuMDBMNC4zNSAzMi4wMEw5LjYzIDE1Ljc1WiIgZmlsbD0iIzFBM0ZDMCIvPjxwYXRoIGQ9Ik0zMi4wMCAzMi4wMEw5LjYzIDE1Ljc1TDIzLjQ2IDUuNzFaIiBmaWxsPSIjMkE1MkQ0Ii8+PHBhdGggZD0iTTMyLjAwIDMyLjAwTDIzLjQ2IDUuNzFMNDAuNTQgNS43MVoiIGZpbGw9IiMxQTNGQzAiLz48cGF0aCBkPSJNMjIuMjE4Mzc4Mzc4Mzc4MzggMzEuMjk5NDU5NDU5NDU5NDZRMjAuNzEzNTEzNTEzNTEzNTEgMzEuMjk5NDU5NDU5NDU5NDYgMTkuNDgxMDgxMDgxMDgxMDggMzAuNzU0NTk0NTk0NTk0NTkzUTE4LjI0ODY0ODY0ODY0ODY0NyAzMC4yMDk3Mjk3Mjk3Mjk3MyAxNy4zNTM1MTM1MTM1MTM1MTIgMjkuMjM2NzU2NzU2NzU2NzZRMTYuNDU4Mzc4Mzc4Mzc4Mzc3IDI4LjI2Mzc4Mzc4Mzc4Mzc4NiAxNS45NzgzNzgzNzgzNzgzNzcgMjYuOTQwNTQwNTQwNTQwNTQyUTE1LjQ5ODM3ODM3ODM3ODM3OCAyNS42MTcyOTcyOTcyOTczIDE1LjQ5ODM3ODM3ODM3ODM3OCAyNC4wNjA1NDA1NDA1NDA1NDNWMjMuNDM3ODM3ODM3ODM3ODRRMTUuNDk4Mzc4Mzc4Mzc4Mzc4IDIxLjg4MTA4MTA4MTA4MTA4NSAxNS45NTI0MzI0MzI0MzI0MzEgMjAuNTQ0ODY0ODY0ODY0ODdRMTYuNDA2NDg2NDg2NDg2NDg2IDE5LjIwODY0ODY0ODY0ODY1IDE3LjI2MjcwMjcwMjcwMjcwNCAxOC4yMDk3Mjk3Mjk3Mjk3M1ExOC4xMTg5MTg5MTg5MTg5MiAxNy4yMTA4MTA4MTA4MTA4MTMgMTkuMzM4Mzc4Mzc4Mzc4MzggMTYuNjUyOTcyOTcyOTcyOTc1UTIwLjU1NzgzNzgzNzgzNzgzNyAxNi4wOTUxMzUxMzUxMzUxMzggMjIuMDYyNzAyNzAyNzAyNyAxNi4wOTUxMzUxMzUxMzUxMzhRMjMuODAxMDgxMDgxMDgxMDggMTYuMDk1MTM1MTM1MTM1MTM4IDI1LjAzMzUxMzUxMzUxMzUxMiAxNi44NjA1NDA1NDA1NDA1NFEyNi4yNjU5NDU5NDU5NDU5NDQgMTcuNjI1OTQ1OTQ1OTQ1OTQ3IDI2LjkyNzU2NzU2NzU2NzU2NCAxOS4wNzg5MTg5MTg5MTg5MjNRMjcuNTg5MTg5MTg5MTg5MTg4IDIwLjUzMTg5MTg5MTg5MTg5NSAyNy42NDEwODEwODEwODEwODMgMjIuNjA3NTY3NTY3NTY3NTdMMjYuNTUxMzUxMzUxMzUxMzUgMjEuODAzMjQzMjQzMjQzMjQ0VjExLjg5MTg5MTg5MTg5MTg5NUgzMS4yNzM1MTM1MTM1MTM1MTRWMzAuODMyNDMyNDMyNDMyNDM0SDI3LjUzNzI5NzI5NzI5NzI5N1YyNS4wMjA1NDA1NDA1NDA1NDRIMjguMDU2MjE2MjE2MjE2MjE0UTI4LjAwNDMyNDMyNDMyNDMyMyAyNi45NDA1NDA1NDA1NDA1NDIgMjcuMjc3ODM3ODM3ODM3ODM2IDI4LjM1NDU5NDU5NDU5NDU5NVEyNi41NTEzNTEzNTEzNTEzNSAyOS43Njg2NDg2NDg2NDg2NSAyNS4yNjcwMjcwMjcwMjcwMjcgMzAuNTM0MDU0MDU0MDU0MDUzUTIzLjk4MjcwMjcwMjcwMjcwMyAzMS4yOTk0NTk0NTk0NTk0NiAyMi4yMTgzNzgzNzgzNzgzOCAzMS4yOTk0NTk0NTk0NTk0NlpNMjMuNDg5NzI5NzI5NzI5NzMgMjcuNDA3NTY3NTY3NTY3NTdRMjQuMzQ1OTQ1OTQ1OTQ1OTQ2IDI3LjQwNzU2NzU2NzU2NzU3IDI1LjA1OTQ1OTQ1OTQ1OTQ2IDI3LjAxODM3ODM3ODM3ODM4UTI1Ljc3Mjk3Mjk3Mjk3Mjk3MyAyNi42MjkxODkxODkxODkxOSAyNi4yMTQwNTQwNTQwNTQwNTMgMjUuODc2NzU2NzU2NzU2NzZRMjYuNjU1MTM1MTM1MTM1MTMzIDI1LjEyNDMyNDMyNDMyNDMyNyAyNi42NTUxMzUxMzUxMzUxMzMgMjQuMDYwNTQwNTQwNTQwNTQzVjIzLjE3ODM3ODM3ODM3ODM4UTI2LjY1NTEzNTEzNTEzNTEzMyAyMi4xNDA1NDA1NDA1NDA1NCAyNi4yMDEwODEwODEwODEwNzggMjEuNDRRMjUuNzQ3MDI3MDI3MDI3MDI3IDIwLjczOTQ1OTQ1OTQ1OTQ2IDI1LjAzMzUxMzUxMzUxMzUxMiAyMC4zNjMyNDMyNDMyNDMyNDdRMjQuMzIgMTkuOTg3MDI3MDI3MDI3MDMgMjMuNDg5NzI5NzI5NzI5NzMgMTkuOTg3MDI3MDI3MDI3MDNRMjIuNTU1Njc1Njc1Njc1Njc2IDE5Ljk4NzAyNzAyNzAyNzAzIDIxLjgxNjIxNjIxNjIxNjIyIDIwLjQ2NzAyNzAyNzAyNzAzUTIxLjA3Njc1Njc1Njc1Njc1OCAyMC45NDcwMjcwMjcwMjcwMjYgMjAuNjQ4NjQ4NjQ4NjQ4NjUgMjEuNzkwMjcwMjcwMjcwMjdRMjAuMjIwNTQwNTQwNTQwNTQgMjIuNjMzNTEzNTEzNTEzNTEzIDIwLjIyMDU0MDU0MDU0MDU0IDIzLjc0OTE4OTE4OTE4OTE5UTIwLjIyMDU0MDU0MDU0MDU0IDI0Ljg2NDg2NDg2NDg2NDg2NyAyMC42NDg2NDg2NDg2NDg2NSAyNS42ODIxNjIxNjIxNjIxNjVRMjEuMDc2NzU2NzU2NzU2NzU4IDI2LjQ5OTQ1OTQ1OTQ1OTQ2IDIxLjgxNjIxNjIxNjIxNjIyIDI2Ljk1MzUxMzUxMzUxMzUxNFEyMi41NTU2NzU2NzU2NzU2NzYgMjcuNDA3NTY3NTY3NTY3NTcgMjMuNDg5NzI5NzI5NzI5NzMgMjcuNDA3NTY3NTY3NTY3NTdaTTQxLjQxODM3ODM3ODM3ODM4IDMxLjM1MTM1MTM1MTM1MTM1NFEzOS42MDIxNjIxNjIxNjIxNiAzMS4zNTEzNTEzNTEzNTEzNTQgMzguMjAxMDgxMDgxMDgxMDggMzAuNzI4NjQ4NjQ4NjQ4NjVRMzYuOCAzMC4xMDU5NDU5NDU5NDU5NDggMzUuODM5OTk5OTk5OTk5OTk2IDI5LjA0MjE2MjE2MjE2MjE2NFEzNC44Nzk5OTk5OTk5OTk5OTUgMjcuOTc4Mzc4Mzc4Mzc4MzggMzQuMzc0MDU0MDU0MDU0MDUgMjYuNjU1MTM1MTM1MTM1MTM2UTMzLjg2ODEwODEwODEwODEgMjUuMzMxODkxODkxODkxODkyIDMzLjg2ODEwODEwODEwODEgMjMuOTMwODEwODEwODEwODFWMjMuNDExODkxODkxODkxODk0UTMzLjg2ODEwODEwODEwODEgMjEuOTU4OTE4OTE4OTE4OTIgMzQuMzc0MDU0MDU0MDU0MDUgMjAuNjIyNzAyNzAyNzAyNzAzUTM0Ljg3OTk5OTk5OTk5OTk5NSAxOS4yODY0ODY0ODY0ODY0OSAzNS44MjcwMjcwMjcwMjcwMiAxOC4yNDg2NDg2NDg2NDg2NVEzNi43NzQwNTQwNTQwNTQwNSAxNy4yMTA4MTA4MTA4MTA4MTMgMzguMTQ5MTg5MTg5MTg5MTkgMTYuNjAxMDgxMDgxMDgxMDg0UTM5LjUyNDMyNDMyNDMyNDMyIDE1Ljk5MTM1MTM1MTM1MTM1MyA0MS4yNjI3MDI3MDI3MDI3IDE1Ljk5MTM1MTM1MTM1MTM1M1E0My41NzE4OTE4OTE4OTE4OSAxNS45OTEzNTEzNTEzNTEzNTMgNDUuMTgwNTQwNTQwNTQwNTM0IDE3LjAyOTE4OTE4OTE4OTE5M1E0Ni43ODkxODkxODkxODkxOSAxOC4wNjcwMjcwMjcwMjcwMyA0Ny42NDU0MDU0MDU0MDU0IDE5Ljc2NjQ4NjQ4NjQ4NjQ5UTQ4LjUwMTYyMTYyMTYyMTYyIDIxLjQ2NTk0NTk0NTk0NTk0NyA0OC41MDE2MjE2MjE2MjE2MiAyMy40NjM3ODM3ODM3ODM3ODZWMjQuOTY4NjQ4NjQ4NjQ4NjVIMzUuODM5OTk5OTk5OTk5OTk2VjIyLjQyNTk0NTk0NTk0NTk0OEg0NS43NzcyOTcyOTcyOTcyOTVMNDQuMTQyNzAyNzAyNzAyNyAyMy41Njc1Njc1Njc1Njc1N1E0NC4xNDI3MDI3MDI3MDI3IDIyLjM0ODEwODEwODEwODEwNyA0My44MTgzNzgzNzgzNzgzNyAyMS41MDQ4NjQ4NjQ4NjQ4NjRRNDMuNDk0MDU0MDU0MDU0MDUgMjAuNjYxNjIxNjIxNjIxNjI0IDQyLjg1ODM3ODM3ODM3ODM3NiAyMC4yMjA1NDA1NDA1NDA1NFE0Mi4yMjI3MDI3MDI3MDI3IDE5Ljc3OTQ1OTQ1OTQ1OTQ2IDQxLjI2MjcwMjcwMjcwMjcgMTkuNzc5NDU5NDU5NDU5NDZRNDAuMzI4NjQ4NjQ4NjQ4NjQ1IDE5Ljc3OTQ1OTQ1OTQ1OTQ2IDM5LjY0MTA4MTA4MTA4MTA4IDIwLjIwNzU2NzU2NzU2NzU3UTM4Ljk1MzUxMzUxMzUxMzUxIDIwLjYzNTY3NTY3NTY3NTY3OCAzOC41OTAyNzAyNzAyNzAyNyAyMS41MDQ4NjQ4NjQ4NjQ4NjdRMzguMjI3MDI3MDI3MDI3MDIgMjIuMzc0MDU0MDU0MDU0MDU2IDM4LjIyNzAyNzAyNzAyNzAyIDIzLjY5NzI5NzI5NzI5NzI5N1EzOC4yMjcwMjcwMjcwMjcwMiAyNC44OTA4MTA4MTA4MTA4MTIgMzguNTY0MzI0MzI0MzI0MzIgMjUuNzZRMzguOTAxNjIxNjIxNjIxNjE1IDI2LjYyOTE4OTE4OTE4OTE5IDM5LjYwMjE2MjE2MjE2MjE2IDI3LjA5NjIxNjIxNjIxNjIyUTQwLjMwMjcwMjcwMjcwMjcgMjcuNTYzMjQzMjQzMjQzMjQ2IDQxLjQxODM3ODM3ODM3ODM4IDI3LjU2MzI0MzI0MzI0MzI0NlE0Mi40MDQzMjQzMjQzMjQzMiAyNy41NjMyNDMyNDMyNDMyNDYgNDMuMDM5OTk5OTk5OTk5OTkgMjcuMjI1OTQ1OTQ1OTQ1OTVRNDMuNjc1Njc1Njc1Njc1NjcgMjYuODg4NjQ4NjQ4NjQ4NjUgNDMuOTM1MTM1MTM1MTM1MTM0IDI2LjMxNzgzNzgzNzgzNzg0SDQ4LjI0MjE2MjE2MjE2MjE2UTQ3LjkzMDgxMDgxMDgxMDgxIDI3Ljc3MDgxMDgxMDgxMDgxIDQ3LjAwOTcyOTcyOTcyOTczIDI4LjkxMjQzMjQzMjQzMjQzMlE0Ni4wODg2NDg2NDg2NDg2NCAzMC4wNTQwNTQwNTQwNTQwNTYgNDQuNjc0NTk0NTk0NTk0NTk1IDMwLjcwMjcwMjcwMjcwMjcwNVE0My4yNjA1NDA1NDA1NDA1NCAzMS4zNTEzNTEzNTEzNTEzNTQgNDEuNDE4Mzc4Mzc4Mzc4MzggMzEuMzUxMzUxMzUxMzUxMzU0WiIgZmlsbD0iI0Y1RjdGRiIvPjxwYXRoIGQ9Ik0yNC44MDAwMDAwMDAwMDAwMDQgNTAuMDU4Mzc4Mzc4Mzc4MzhRMjIuOTMxODkxODkxODkxODk0IDUwLjA1ODM3ODM3ODM3ODM4IDIxLjU1Njc1Njc1Njc1Njc2IDQ5LjQ0ODY0ODY0ODY0ODY1UTIwLjE4MTYyMTYyMTYyMTYyMyA0OC44Mzg5MTg5MTg5MTg5MiAxOS4yNjA1NDA1NDA1NDA1NDMgNDcuODAxMDgxMDgxMDgxMDhRMTguMzM5NDU5NDU5NDU5NDYyIDQ2Ljc2MzI0MzI0MzI0MzI0IDE3Ljg4NTQwNTQwNTQwNTQwNyA0NS40NFExNy40MzEzNTEzNTEzNTEzNTYgNDQuMTE2NzU2NzU2NzU2NzYgMTcuNDMxMzUxMzUxMzUxMzU2IDQyLjY4OTcyOTcyOTcyOTczVjQyLjE3MDgxMDgxMDgxMDgwNlExNy40MzEzNTEzNTEzNTEzNTYgNDAuNjY1OTQ1OTQ1OTQ1OTQgMTcuOTExMzUxMzUxMzUxMzU3IDM5LjMxNjc1Njc1Njc1Njc2UTE4LjM5MTM1MTM1MTM1MTM1NCAzNy45Njc1Njc1Njc1Njc1NyAxOS4zMjU0MDU0MDU0MDU0MSAzNi45Mjk3Mjk3Mjk3Mjk3M1EyMC4yNTk0NTk0NTk0NTk0NjQgMzUuODkxODkxODkxODkxODkgMjEuNjM0NTk0NTk0NTk0NiAzNS4yOTUxMzUxMzUxMzUxM1EyMy4wMDk3Mjk3Mjk3Mjk3MzUgMzQuNjk4Mzc4Mzc4Mzc4MzggMjQuODAwMDAwMDAwMDAwMDA0IDM0LjY5ODM3ODM3ODM3ODM4UTI2Ljc3MTg5MTg5MTg5MTg5NCAzNC42OTgzNzgzNzgzNzgzOCAyOC4yNzY3NTY3NTY3NTY3NiAzNS40NzY3NTY3NTY3NTY3NlEyOS43ODE2MjE2MjE2MjE2MjUgMzYuMjU1MTM1MTM1MTM1MTM0IDMwLjY3Njc1Njc1Njc1Njc2IDM3LjYxNzI5NzI5NzI5NzNRMzEuNTcxODkxODkxODkxODk0IDM4Ljk3OTQ1OTQ1OTQ1OTQ2IDMxLjY3NTY3NTY3NTY3NTY3NyA0MC43NDM3ODM3ODM3ODM3OEgyNy4wNTcyOTcyOTcyOTczUTI2Ljk3OTQ1OTQ1OTQ1OTQ2MyAzOS44ODc1Njc1Njc1Njc1NjUgMjYuNDIxNjIxNjIxNjIxNjI1IDM5LjI5MDgxMDgxMDgxMDgxUTI1Ljg2Mzc4Mzc4Mzc4Mzc4OCAzOC42OTQwNTQwNTQwNTQwNSAyNC44MDAwMDAwMDAwMDAwMDQgMzguNjk0MDU0MDU0MDU0MDVRMjMuODkxODkxODkxODkxODk1IDM4LjY5NDA1NDA1NDA1NDA1IDIzLjMwODEwODEwODEwODExIDM5LjE2MTA4MTA4MTA4MTA4UTIyLjcyNDMyNDMyNDMyNDMzIDM5LjYyODEwODEwODEwODExIDIyLjQzODkxODkxODkxODkyMiA0MC40NTgzNzgzNzgzNzgzOFEyMi4xNTM1MTM1MTM1MTM1MTYgNDEuMjg4NjQ4NjQ4NjQ4NjQ2IDIyLjE1MzUxMzUxMzUxMzUxNiA0Mi40MzAyNzAyNzAyNzAyN1EyMi4xNTM1MTM1MTM1MTM1MTYgNDMuNDk0MDU0MDU0MDU0MDU0IDIyLjQwMDAwMDAwMDAwMDAwMiA0NC4zMjQzMjQzMjQzMjQzMlEyMi42NDY0ODY0ODY0ODY0ODggNDUuMTU0NTk0NTk0NTk0NTkgMjMuMjMwMjcwMjcwMjcwMjc1IDQ1LjYwODY0ODY0ODY0ODY0NlEyMy44MTQwNTQwNTQwNTQwNTggNDYuMDYyNzAyNzAyNzAyNyAyNC44MDAwMDAwMDAwMDAwMDQgNDYuMDYyNzAyNzAyNzAyN1EyNS41MjY0ODY0ODY0ODY0OSA0Ni4wNjI3MDI3MDI3MDI3IDI2LjAxOTQ1OTQ1OTQ1OTQ2MiA0NS44MDMyNDMyNDMyNDMyNDRRMjYuNTEyNDMyNDMyNDMyNDMzIDQ1LjU0Mzc4Mzc4Mzc4Mzc4IDI2Ljc5NzgzNzgzNzgzNzg0IDQ1LjA2Mzc4Mzc4Mzc4Mzc4UTI3LjA4MzI0MzI0MzI0MzI0NiA0NC41ODM3ODM3ODM3ODM3OCAyNy4xNjEwODEwODEwODEwODYgNDMuOTM1MTM1MTM1MTM1MTM0SDMxLjc3OTQ1OTQ1OTQ1OTQ2UTMxLjY3NTY3NTY3NTY3NTY3NyA0NS43NTEzNTEzNTEzNTEzNSAzMC43NTQ1OTQ1OTQ1OTQ1OTcgNDcuMTI2NDg2NDg2NDg2NDg1UTI5LjgzMzUxMzUxMzUxMzUxNiA0OC41MDE2MjE2MjE2MjE2MjQgMjguMzAyNzAyNzAyNzAyNzAzIDQ5LjI4UTI2Ljc3MTg5MTg5MTg5MTg5NCA1MC4wNTgzNzgzNzgzNzgzOCAyNC44MDAwMDAwMDAwMDAwMDQgNTAuMDU4Mzc4Mzc4Mzc4MzhaTTQyLjgzMjQzMjQzMjQzMjQzNCA0OS41Mzk0NTk0NTk0NTk0NlY0NS4zMzYyMTYyMTYyMTYyMTVINDIuMDU0MDU0MDU0MDU0MDU2VjQwLjg0NzU2NzU2NzU2NzU2NlE0Mi4wNTQwNTQwNTQwNTQwNTYgMzkuODYxNjIxNjIxNjIxNjIgNDEuNiAzOS4zODE2MjE2MjE2MjE2MlE0MS4xNDU5NDU5NDU5NDU5NSAzOC45MDE2MjE2MjE2MjE2MiA0MC4xMDgxMDgxMDgxMDgxMSAzOC45MDE2MjE2MjE2MjE2MlEzOS42MTUxMzUxMzUxMzUxMzQgMzguOTAxNjIxNjIxNjIxNjIgMzguNjU1MTM1MTM1MTM1MTMgMzguOTI3NTY3NTY3NTY3NTY0UTM3LjY5NTEzNTEzNTEzNTEzIDM4Ljk1MzUxMzUxMzUxMzUxIDM2LjYzMTM1MTM1MTM1MTM1IDM5LjAwNTQwNTQwNTQwNTQwNVEzNS41Njc1Njc1Njc1Njc1NjUgMzkuMDU3Mjk3Mjk3Mjk3Mjk2IDM0LjY4NTQwNTQwNTQwNTQwNSAzOS4xMDkxODkxODkxODkxOVYzNS4xNjU0MDU0MDU0MDU0MVEzNS4zMDgxMDgxMDgxMDgxMSAzNS4xMTM1MTM1MTM1MTM1MSAzNi4xNjQzMjQzMjQzMjQzMjYgMzUuMDYxNjIxNjIxNjIxNjJRMzcuMDIwNTQwNTQwNTQwNTQgMzUuMDA5NzI5NzI5NzI5NzMgMzcuOTQxNjIxNjIxNjIxNjIgMzQuOTgzNzgzNzgzNzgzNzhRMzguODYyNzAyNzAyNzAyNzA1IDM0Ljk1NzgzNzgzNzgzNzgzNiAzOS42NDEwODEwODEwODEwOCAzNC45NTc4Mzc4Mzc4Mzc4MzZRNDEuODQ2NDg2NDg2NDg2NDg0IDM0Ljk1NzgzNzgzNzgzNzgzNiA0My4zOTAyNzAyNzAyNzAyNjQgMzUuNjA2NDg2NDg2NDg2NDlRNDQuOTM0MDU0MDU0MDU0MDUgMzYuMjU1MTM1MTM1MTM1MTM0IDQ1Ljc1MTM1MTM1MTM1MTM0NiAzNy41NTI0MzI0MzI0MzI0M1E0Ni41Njg2NDg2NDg2NDg2NSAzOC44NDk3Mjk3Mjk3Mjk3MyA0Ni41Njg2NDg2NDg2NDg2NSA0MC44NDc1Njc1Njc1Njc1NjZWNDkuNTM5NDU5NDU5NDU5NDZaTTM4LjI5MTg5MTg5MTg5MTg5IDQ5LjkwMjcwMjcwMjcwMjcwNVEzNi43ODcwMjcwMjcwMjcwMyA0OS45MDI3MDI3MDI3MDI3MDUgMzUuNjE5NDU5NDU5NDU5NDYgNDkuMzU3ODM3ODM3ODM3ODM1UTM0LjQ1MTg5MTg5MTg5MTg5IDQ4LjgxMjk3Mjk3Mjk3Mjk3IDMzLjc5MDI3MDI3MDI3MDI3IDQ3Ljc4ODEwODEwODEwODEwNVEzMy4xMjg2NDg2NDg2NDg2NSA0Ni43NjMyNDMyNDMyNDMyNCAzMy4xMjg2NDg2NDg2NDg2NSA0NS4zMzYyMTYyMTYyMTYyMTVRMzMuMTI4NjQ4NjQ4NjQ4NjUgNDMuNzI3NTY3NTY3NTY3NTcgMzMuOTg0ODY0ODY0ODY0ODYgNDIuNzI4NjQ4NjQ4NjQ4NjQ0UTM0Ljg0MTA4MTA4MTA4MTA4IDQxLjcyOTcyOTcyOTcyOTcyNiAzNi4zNDU5NDU5NDU5NDU5NCA0MS4yNjI3MDI3MDI3MDI3UTM3Ljg1MDgxMDgxMDgxMDgxIDQwLjc5NTY3NTY3NTY3NTY3NSAzOS43OTY3NTY3NTY3NTY3NiA0MC43OTU2NzU2NzU2NzU2NzVINDIuNTcyOTcyOTcyOTcyOThWNDMuMjM0NTk0NTk0NTk0NkgzOS43OTY3NTY3NTY3NTY3NlEzOC44MzY3NTY3NTY3NTY3NTYgNDMuMjM0NTk0NTk0NTk0NiAzOC4zMTc4Mzc4Mzc4Mzc4NCA0My43MTQ1OTQ1OTQ1OTQ1OTRRMzcuNzk4OTE4OTE4OTE4OTIgNDQuMTk0NTk0NTk0NTk0NTkgMzcuNzk4OTE4OTE4OTE4OTIgNDQuOTk4OTE4OTE4OTE4OTJRMzcuNzk4OTE4OTE4OTE4OTIgNDUuNzc3Mjk3Mjk3Mjk3Mjk1IDM4LjMxNzgzNzgzNzgzNzg0IDQ2LjI1NzI5NzI5NzI5NzNRMzguODM2NzU2NzU2NzU2NzU2IDQ2LjczNzI5NzI5NzI5NzI5NiAzOS43OTY3NTY3NTY3NTY3NiA0Ni43MzcyOTcyOTcyOTcyOTZRNDAuNDE5NDU5NDU5NDU5NDYgNDYuNzM3Mjk3Mjk3Mjk3Mjk2IDQwLjg5OTQ1OTQ1OTQ1OTQ2NCA0Ni41MTY3NTY3NTY3NTY3NTZRNDEuMzc5NDU5NDU5NDU5NDYgNDYuMjk2MjE2MjE2MjE2MjE2IDQxLjY5MDgxMDgxMDgxMDgyIDQ1Ljc1MTM1MTM1MTM1MTM0NlE0Mi4wMDIxNjIxNjIxNjIxNjUgNDUuMjA2NDg2NDg2NDg2NDggNDIuMDU0MDU0MDU0MDU0MDU2IDQ0LjI0NjQ4NjQ4NjQ4NjQ4TDQzLjE0Mzc4Mzc4Mzc4Mzc4IDQ1LjI4NDMyNDMyNDMyNDMyNFE0My4wMTQwNTQwNTQwNTQwNiA0Ni43NjMyNDMyNDMyNDMyNCA0Mi40MzAyNzAyNzAyNzAyNyA0Ny43ODgxMDgxMDgxMDgxMDVRNDEuODQ2NDg2NDg2NDg2NDg0IDQ4LjgxMjk3Mjk3Mjk3Mjk3IDQwLjgyMTYyMTYyMTYyMTYyIDQ5LjM1NzgzNzgzNzgzNzgzNVEzOS43OTY3NTY3NTY3NTY3NiA0OS45MDI3MDI3MDI3MDI3MDUgMzguMjkxODkxODkxODkxODkgNDkuOTAyNzAyNzAyNzAyNzA1WiIgZmlsbD0iI0Y1RjdGRiIvPjwvc3ZnPg=="
 }
-const names=['ARK','ARC','Dlicom','Alphio','AllScale','QMS','Berachain','Deca','Bullgem','Actum','Monad','DogeOS','Elyon Chain','Optimum','Concrete','Rayls','OptimAi Network','IOPn Network','RocX']
-const samples=[Orbit,Hexagon,Aperture,Triangle,Atom,Diamond,Loop,Box,Compass,Cloud,Globe,Waypoints,Zap,Flame,Gem,Waves,Layers,Blocks,Orbit].map((Icon,i)=>({
- Icon,logo:logos[names[i]],name:names[i],weight:[1.48,1.53,1.03,1.04,1.13,.92,1.23,1.16,1.06,1.03,.81,.86,1.02,.94,.96,.78,1.1,1.04,1.05][i],
- color:['#ff455c','#65dcdf','#faab54','#93aaff','#ea76cb','#87e6ad','#ff7862','#ac96ff','#7bcfff','#62dfbd','#dd91ff','#ff9261','#ffee87','#ff5265','#96aaff','#49ceee','#a38bff','#58e7be','#bc8aff'][i]
-}))
 function ProjectBubbles({vi}:{vi:boolean}){
  const field=useRef<HTMLDivElement>(null)
- const [active,choose]=useState(0)
+ const [group,filter]=useState('All')
+ const [active,choose]=useState<number|null>(null)
+ const samples=group==='All'?projects:projects.filter(p=>p.group===group)
+ const drag=useRef(false)
  const label=(i:number)=>samples[i].name
  useEffect(()=>{
   const host=field.current!
@@ -155,7 +243,7 @@ function ProjectBubbles({vi}:{vi:boolean}){
   function resize(){
    const w=host.clientWidth,h=host.clientHeight
    if(!w||!h)return
-   const unit=Math.min(w*.24,Math.sqrt(w*h*.48/(Math.PI*nodes.reduce((sum,n)=>sum+n.weight**2,0))))
+   const unit=Math.min(88,w*.24,Math.sqrt(w*h*.48/(Math.PI*nodes.reduce((sum,n)=>sum+n.weight**2,0))))
    for(const n of nodes){
     n.r=unit*n.weight
     n.x=width?n.x*w/width:Math.random()*w
@@ -190,12 +278,13 @@ function ProjectBubbles({vi}:{vi:boolean}){
    if(held||e.button!==0)return
    const node=nodes.find(n=>n.el.contains(e.target as Node))
    if(!node)return
-   node.el.setPointerCapture(e.pointerId)
+   drag.current=false;node.el.setPointerCapture(e.pointerId)
    node.vx=node.vy=0
    held={node,id:e.pointerId,dx:node.x-e.clientX,dy:node.y-e.clientY}
   }
   function move(e:PointerEvent){
    if(!held||held.id!==e.pointerId)return
+   if(Math.hypot(held.node.x-e.clientX-held.dx,held.node.y-e.clientY-held.dy)>4)drag.current=true
    held.node.x=e.clientX+held.dx;held.node.y=e.clientY+held.dy
    paint(12)
   }
@@ -220,14 +309,16 @@ function ProjectBubbles({vi}:{vi:boolean}){
    host.removeEventListener('pointerup',release)
    host.removeEventListener('pointercancel',release)
   }
- },[])
+ },[group])
  return <section id="work" className="wrap blockSection">
  <div className="sectionTitle"><h2>{vi?'Dự án tham gia':'Project ecosystem'}<span>.</span></h2>
 </div>
+ <div className="filters">{Object.keys(groups).map(key=><button key={key} aria-pressed={group===key} onClick={()=>{choose(null);filter(key)}}>{vi?groups[key]:key}</button>)}</div>
+ {active!==null&&<ProjectDetails item={samples[active]} vi={vi} onDismiss={()=>choose(null)}/>}
  <div className="bubblePanel">
  <div className="bubbleField" ref={field}>
- {samples.map(({Icon,logo,color},i)=><button key={i} aria-pressed={active===i} aria-label={label(i)} style={{color}} onClick={()=>choose(i)}>
- {logo?<img draggable={false} alt="" src={logo}/>:<Icon size="48%" strokeWidth={1.65}/>}
+ {samples.map(({name,color},i)=><button key={name} aria-haspopup="dialog" aria-pressed={active===i} aria-label={label(i)} style={{color}} onClick={e=>{if(!e.detail||!drag.current)choose(i)}}>
+ <img draggable={false} alt="" src={logos[name]}/>
  <b className={label(i).includes(' ')?'twoLines':label(i).length>7?'longName':''}>{label(i).replace(' ','\n')}</b>
  </button>)}
  </div>
