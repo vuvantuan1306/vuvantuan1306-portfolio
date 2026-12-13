@@ -67,7 +67,7 @@ export default function Home(){
  </motion.div>
  <div className="art"><div className="gridlines"/><Core/></div>
  </section>
- <Stats vi={vi}/>
+ {/* <Stats vi={vi}/> */}
  <Social vi={vi}/>
  <ProjectBubbles vi={vi}/>
  <Contributions vi={vi}/>
