@@ -157,7 +157,27 @@ function Highlights({vi}:{vi:boolean}){
  <div>{events.map(([date,title,body,url])=><a key={url} href={url} target="_blank" rel="noopener noreferrer"><small>{date}</small><h3>{title}<ArrowUpRight size={16}/></h3><p>{body}</p></a>)}</div></section>
  </>
 }
+const projectHandles:Record<string,string|undefined>={
+ "ARK": "arkadianworld",
+ "ARC": "arc",
+ "Dlicom": "DlicomApp",
+ "Alphio": "AlphioAI",
+ "AllScale": "allscaleio",
+ "QMS": "QMSnetwork",
+ "Berachain": "berachain",
+ "Deca": "deca_labs",
+ "Monad": "monad",
+ "DogeOS": "DogeOS",
+ "Elyon Chain": "elyon_chain",
+ "Optimum": "get_optimum",
+ "Concrete": "ConcreteXYZ",
+ "Rayls": "RaylsLabs",
+ "OptimAi Network": "OptimaiNetwork",
+ "IOPn Network": "iopn_io",
+ "RocX": "RocX_official"
+}
 function ProjectDetails({item,vi,onDismiss}:{item:typeof projects[number],vi:boolean,onDismiss:()=>void}){
+ const handle=projectHandles[item.name]
  const ref=useRef<HTMLDialogElement>(null)
  useEffect(()=>{
   const d=ref.current!,old=document.body.style.overflow
@@ -172,7 +192,7 @@ function ProjectDetails({item,vi,onDismiss}:{item:typeof projects[number],vi:boo
  <div className="detailLinks">
  {item.url&&<a href={item.url} target="_blank" rel="noopener noreferrer">{vi?'Trang dự án':'Website'}<ArrowUpRight size={16}/></a>}
  {item.proof&&<a href={item.proof} target="_blank" rel="noopener noreferrer">{item.name==='ARC'?'PianoPal':vi?'Đọc bài viết':'Read post'}<ArrowUpRight size={16}/></a>}
- <a href={'https://x.com/search?q='+encodeURIComponent('from:vuvantuan1306 "'+item.name+'"')} target="_blank" rel="noopener noreferrer">{vi?'Tìm bài trên X':'Search my X posts'}<ArrowUpRight size={16}/></a>
+ {handle&&<a title={'@'+handle} href={'https://x.com/search?q='+encodeURIComponent('from:vuvantuan1306 @'+handle+' -filter:replies -filter:retweets')+'&src=typed_query&f=live'} target="_blank" rel="noopener noreferrer">{vi?'Tìm bài trên X':'Search my X posts'}<ArrowUpRight size={16}/></a>}
  </div></div></dialog>
 }
 
