@@ -8,6 +8,39 @@ import Core from './Core'
 
 const gh='https://github.com/vuvantuan1306', linked='https://www.linkedin.com/in/vuvantuan1306/'
 function Brand(){return <a href="#home" className="brand flex items-center gap-2"><span className="relative block shrink-0 rounded-full bg-black p-[2px] border border-[#ff4356] shadow-[0_0_16px_#ff243633] size-10 md:size-12 max-[360px]:size-8"><span className="block overflow-hidden rounded-full size-full"><img src={portrait} alt="" width="48" height="48" style={{transform:'scale(1.55)',transformOrigin:'50% 34%'}}/></span></span>vuvantuan1306</a>}
+function EmailCard({vi}:{vi:boolean}){
+ const email='vuvantuan1306@gmail.com'
+ const dialog=useRef<HTMLDialogElement>(null)
+ const timer=useRef<number|undefined>(undefined)
+ const [status,setStatus]=useState<'idle'|'copied'|'manual'>('idle')
+ useEffect(()=>()=>window.clearTimeout(timer.current),[])
+ async function copy(){
+  window.clearTimeout(timer.current)
+  try{
+   await navigator.clipboard.writeText(email)
+   setStatus('copied')
+   timer.current=window.setTimeout(()=>setStatus('idle'),2000)
+  }catch{setStatus('manual')}
+ }
+ return <>
+ <button type="button" className="emailCard" aria-haspopup="dialog" onClick={()=>{setStatus('idle');dialog.current?.showModal()}}>
+ <i aria-hidden="true"><svg viewBox="0 0 32 32" fill="currentColor">
+ <rect x="2" y="7" width="28" height="20" rx="4" fill="#95192f"/>
+ <path d="M2 9L16 20 30 9V24Q30 27 26 27H6Q2 27 2 24Z"/>
+ <path className="flap" d="M2 9Q2 6 6 6H26Q30 6 30 9L16 20Z" fill="#ff8996" stroke="#8b1327" strokeWidth="1.5"/>
+ </svg></i><b>Email</b><ArrowUpRight size={16} aria-hidden="true"/>
+ </button>
+ <dialog className="detail emailBox" ref={dialog} aria-labelledby="emailTitle" onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close()}}>
+ <div><button className="closeDetail" aria-label={vi?'Đóng':'Close'} onClick={()=>dialog.current?.close()}><X size={20}/></button>
+ <h3 id="emailTitle">Email</h3><p>{email}</p>
+ <div className="mailActions">
+ <button type="button" onClick={copy} aria-live="polite">{status==='copied'?<><span style={{color:'#48dfab'}}>✓</span>{vi?'Đã sao chép':'Copied'}</>:<><Copy size={16}/>{vi?'Sao chép email':'Copy email'}</>}</button>
+ <a href={'mailto:'+email}>{vi?'Gửi email':'Send email'}<ArrowUpRight size={16}/></a>
+ </div>
+ {status==='manual'&&<p role="status">{vi?'Chọn địa chỉ phía trên để sao chép thủ công.':'Select the address above to copy it manually.'}</p>}
+ </div></dialog>
+ </>
+}
 function Social({vi}:{vi:boolean}){
  const links=[
  ['X','https://x.com/vuvantuan1306/','#dfe2ea',<svg key="x" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.3 8.4L23.3 22h-6.7l-5.3-7-6.1 7H2l7.8-8.9L1.6 2h6.9l4.8 6.4L18.9 2zm-1.2 18h1.8L7.5 3.9H5.6z"/></svg>],
@@ -21,26 +54,39 @@ function Social({vi}:{vi:boolean}){
  <CopyProfile vi={vi}/><div className="channels">{links.map(([name,url,tint,icon])=>
  <a key={name} data-handle={name==='Discord'?'871903427649753119':'@vuvantuan1306'} onPointerMove={e=>{const r=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty('--px',(e.clientX-r.left)+'px');e.currentTarget.style.setProperty('--py',(e.clientY-r.top)+'px')}} href={url} target="_blank" rel="noopener noreferrer" style={{'--tint':tint} as React.CSSProperties}>
  <i aria-hidden="true">{icon}</i><b>{name}</b><ArrowUpRight size={16} aria-hidden="true"/>
- </a>)}</div>
+ </a>)}<EmailCard vi={vi}/></div>
  <style>{`
  #contact.wrap{display:block;padding:48px 0 58px}
  #contact.wrap h2{font-size:clamp(32px,3.2vw,44px);margin-bottom:30px}
- .channels{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(12px,1.5vw,22px)}
- #contact .channels a{position:relative;display:flex;flex-direction:column;justify-content:center;gap:17px;min-height:156px;transform:perspective(650px) rotateX(6deg);transform-style:preserve-3d;border-radius:20px;border:1px solid #ffffff21;background:radial-gradient(ellipse at 50% 28%,color-mix(in srgb,var(--tint) 14%,transparent),transparent 75%),linear-gradient(155deg,#1b1b22,#0d0d11);box-shadow:0 5px #232329,0 6px #ffffff24,0 16px 24px #0006,inset 0 1px #ffffff16}
+ .channels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,1.5vw,22px)}
+ #contact .channels>:is(a,.emailCard){position:relative;display:flex;flex-direction:column;justify-content:center;gap:17px;min-height:156px;transform:perspective(650px) rotateX(6deg);transform-style:preserve-3d;border-radius:20px;border:1px solid #ffffff21;background:radial-gradient(ellipse at 50% 28%,color-mix(in srgb,var(--tint) 14%,transparent),transparent 75%),linear-gradient(155deg,#1b1b22,#0d0d11);box-shadow:0 5px #232329,0 6px #ffffff24,0 16px 24px #0006,inset 0 1px #ffffff16}
  #contact .channels i{display:grid;place-items:center;transform:translateZ(24px);width:62px;height:62px;border-radius:18px;background:linear-gradient(145deg,color-mix(in srgb,var(--tint) 34%,#16161b),#0e0e12 90%);border:1px solid color-mix(in srgb,var(--tint) 50%,transparent);box-shadow:inset 0 2px 1px #ffffff40,0 5px 0 color-mix(in srgb,var(--tint) 24%,#08080b),0 11px 18px #0009}
  #contact .channels i svg{width:33px;height:33px;color:var(--tint);filter:drop-shadow(0 2px 2px #0008)}
- #contact .channels a>svg{position:absolute;right:13px;top:13px;color:#858590}
- #contact .channels a:is(:hover,:focus-visible){transform:perspective(650px) translateY(-7px) rotateX(-5deg) rotateY(6deg);border-color:var(--tint);color:white}
- #contact .channels a:is(:hover,:focus-visible)>svg{color:var(--tint)}
- @media(max-width:720px){
+ #contact .channels>:is(a,.emailCard)>svg{position:absolute;right:13px;top:13px;color:#858590}
+ #contact .channels>:is(a,.emailCard):is(:hover,:focus-visible){transform:perspective(650px) translateY(-7px) rotateX(-5deg) rotateY(6deg);border-color:var(--tint);color:white}
+ #contact .channels>:is(a,.emailCard):is(:hover,:focus-visible)>svg{color:var(--tint)}
+ @media(max-width:880px){
  .channels{grid-template-columns:repeat(6,1fr);row-gap:20px}
- #contact .channels a{grid-column:span 2;min-height:116px;font-size:12px;gap:13px;border-radius:15px}
- #contact .channels a:nth-child(n+4){grid-column:span 3}
+ #contact .channels>:is(a,.emailCard){grid-column:span 2;min-height:116px;font-size:12px;gap:13px;border-radius:15px}
+
  #contact .channels i{width:45px;height:45px;border-radius:13px}
  #contact .channels i svg{width:25px;height:25px}
- #contact .channels a>svg{display:none}
+ #contact .channels>:is(a,.emailCard)>svg{display:none}
  }
- @media(prefers-reduced-motion:reduce){#contact .channels a:is(:hover,:focus-visible){transform:perspective(650px) rotateX(6deg)}}
+ @media(prefers-reduced-motion:reduce){#contact .channels>:is(a,.emailCard):is(:hover,:focus-visible){transform:perspective(650px) rotateX(6deg)}}
+ 
+ #contact .emailCard{--tint:#ff4059;align-items:center;font-size:14px;font-weight:700;transition:transform .3s,border-color .3s}
+ #contact .emailCard .flap{transform-origin:16px 7px;transition:transform .35s}
+ #contact .emailCard:is(:hover,:focus-visible) .flap{transform:perspective(50px) rotateX(119deg)}
+ #contact .emailCard:is(:hover,:focus-visible) i{box-shadow:0 0 24px #ff244756,inset 0 2px 2px #ffffff40}
+ #contact .emailBox>div{margin:0}
+ #contact .emailBox p{user-select:all;overflow-wrap:anywhere;font-size:clamp(15px,4vw,20px);color:white}
+ #contact .emailBox .mailActions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+ #contact .mailActions>*{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;border:1px solid #ffffff30;border-radius:12px;padding:12px 15px}
+ #contact .mailActions a:before,#contact .mailActions a:after{display:none}#contact .mailActions a{background:var(--red);color:white}
+ #contact .mailActions a svg{color:white}
+ @media(max-width:880px){#contact .emailCard{font-size:12px}#contact .channels{grid-template-columns:repeat(6,minmax(0,1fr))}}
+ @media(prefers-reduced-motion:reduce){#contact .emailCard .flap{transition:none}}
  `}</style></section>
 }
 export default function Home(){
