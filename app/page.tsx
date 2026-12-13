@@ -208,11 +208,7 @@ function ProjectRoles({vi,name}:{vi:boolean,name:string}){
  `}</style>
  <summary>{vi?'Vai trò':'Roles'}</summary>
  <ul>{(info?.badges||arkBadges).map(([name,color])=><li key={name}><i style={{color}}/>{name}</li>)}</ul>
- <button aria-haspopup="dialog" onClick={()=>zoom.current?.showModal()}><img src={src} alt=""/>{vi?'Phóng to ảnh Discord gốc':'Enlarge Discord screenshot'}</button>
- <dialog className="arkZoom" aria-label={alt} ref={zoom} onClick={e=>{if(e.target===e.currentTarget)zoom.current?.close()}}>
- <button aria-label={vi?'Đóng ảnh':'Close image'} onClick={()=>zoom.current?.close()}><X/></button>
- <img src={src} alt={alt}/>
- </dialog>
+
  </details>
 }
 function ProjectDetails({item,vi,onDismiss}:{item:typeof projects[number],vi:boolean,onDismiss:()=>void}){
