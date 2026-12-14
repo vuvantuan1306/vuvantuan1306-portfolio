@@ -7,7 +7,13 @@ import {portrait} from './portrait'
 import Core from './Core'
 
 const gh='https://github.com/vuvantuan1306', linked='https://www.linkedin.com/in/vuvantuan1306/'
-function Brand(){return <a href="#home" className="brand flex items-center gap-2"><span className="relative block shrink-0 rounded-full bg-black p-[2px] border border-[#ff4356] shadow-[0_0_16px_#ff243633] size-10 md:size-12 max-[360px]:size-8"><span className="block overflow-hidden rounded-full size-full"><img src={portrait} alt="" width="48" height="48" style={{transform:'scale(1.55)',transformOrigin:'50% 34%'}}/></span></span>vuvantuan1306</a>}
+function goHome(e:React.MouseEvent<HTMLAnchorElement>){
+ if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.defaultPrevented)return
+ e.preventDefault()
+ if(location.hash||location.search)window.history.pushState(null,'','/')
+ window.scrollTo({top:0,left:0})
+}
+function Brand(){return <a href="/" onClick={goHome} className="brand flex items-center gap-2"><span className="relative block shrink-0 rounded-full bg-black p-[2px] border border-[#ff4356] shadow-[0_0_16px_#ff243633] size-10 md:size-12 max-[360px]:size-8"><span className="block overflow-hidden rounded-full size-full"><img src={portrait} alt="" width="48" height="48" style={{transform:'scale(1.55)',transformOrigin:'50% 34%'}}/></span></span>vuvantuan1306</a>}
 function EmailCard({vi}:{vi:boolean}){
  const email='vuvantuan1306@gmail.com'
  const dialog=useRef<HTMLDialogElement>(null)
@@ -93,12 +99,17 @@ export default function Home(){
  const [vi,lang]=useState(false),[open,toggle]=useState(false),[active,select]=useState('home')
  const tr=(en:string,vn:string)=>vi?vn:en
  useEffect(()=>{lang(localStorage.getItem('lang')==='vi')
+ const normalizeHome=()=>{
+  if(location.hash==='#home')window.history.replaceState(null,'','/')
+ }
+ normalizeHome()
+ window.addEventListener('hashchange',normalizeHome)
  const update=()=>select(['about','work','contact','home'].find(id=>document.getElementById(id)!.getBoundingClientRect().top<innerHeight*.45)||'home')
- update();window.addEventListener('scroll',update);return()=>window.removeEventListener('scroll',update)},[])
+ update();window.addEventListener('scroll',update);return()=>{window.removeEventListener('scroll',update);window.removeEventListener('hashchange',normalizeHome)}},[])
  useEffect(()=>{document.documentElement.lang=vi?'vi':'en'},[vi])
  const nav=[tr('Home','Trang chủ'),tr('Projects','Dự án'),tr('About','Giới thiệu'),tr('Contact','Liên hệ')]
  return <MotionConfig reducedMotion="user"><header><div className="wrap flex items-center justify-between"><Brand/>
- <nav className={open?'show':''}>{['home','work','about','contact'].map((id,i)=><a key={id} href={'#'+id} className={active===id?'current':''} onClick={()=>toggle(false)}>{nav[i]}</a>)}</nav>
+ <nav className={open?'show':''}>{['home','work','about','contact'].map((id,i)=><a key={id} href={id==='home'?'/':'#'+id} className={active===id?'current':''} onClick={e=>{toggle(false);if(id==='home')goHome(e)}}>{nav[i]}</a>)}</nav>
  <div className="flex items-center gap-5"><button className="language" aria-label={tr('Chuyển sang tiếng Việt','Switch to English')} onClick={()=>{localStorage.setItem('lang',vi?'en':'vi');lang(!vi)}}><b className={!vi?'bright':''}>EN</b> / <b className={vi?'bright':''}>VI</b></button>
  <a href="#contact" className="outlineBtn" onClick={()=>toggle(false)}>{tr("Let's talk","Liên hệ")} <ArrowUpRight size={17}/></a>
  <button className="mobile" aria-label="Menu" aria-expanded={open} onClick={()=>toggle(!open)}>{open?<X/>:<Menu/>}</button></div></div></header>
@@ -135,7 +146,7 @@ export default function Home(){
  <div className="chips skills">{(vi?['Xây dựng cộng đồng','Sáng tạo nội dung','Nghiên cứu blockchain','Công cụ AI','Phát triển dApp','Phản hồi sản phẩm','Thử nghiệm testnet','Truyền thông xã hội','Giáo dục Web3']:['Community building','Content creation','Blockchain research','AI tools','dApp development','Product feedback','Testnet testing','Social media','Web3 education']).map(skill=><b key={skill}>{skill}</b>)}</div>
  </section>
  </main>
- <footer className="wrap flex justify-between items-center"><Brand/><div className="footLinks"><small>© {new Date().getFullYear()}</small><a href="#contributions">{vi?"Đóng góp":"Contributions"}</a><a href="#writing">{vi?"Bài viết":"Writing"}</a><a href="#journey">{vi?"Hành trình":"Journey"}</a></div><a href="#home">{tr('Back to top','Về đầu trang')} <ArrowUp size={16}/></a></footer></MotionConfig>
+ <footer className="wrap flex justify-between items-center"><Brand/><div className="footLinks"><small>© {new Date().getFullYear()}</small><a href="#contributions">{vi?"Đóng góp":"Contributions"}</a><a href="#writing">{vi?"Bài viết":"Writing"}</a><a href="#journey">{vi?"Hành trình":"Journey"}</a></div><a href="/" onClick={goHome}>{tr('Back to top','Về đầu trang')} <ArrowUp size={16}/></a></footer></MotionConfig>
 }
 
 function Stats({vi}:{vi:boolean}){
