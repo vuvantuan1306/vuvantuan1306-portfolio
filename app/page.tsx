@@ -850,6 +850,7 @@ function ProjectRoles({vi,name}:{vi:boolean,name:string}){
  </details>
 }
 const joinLinks:Record<string,string|undefined>={
+  "AllScale": "https://app.allscale.io/s/fWWupo8",
   "ARK": "https://arkadian.world/?ref=vuvantuan1306-774",
   "RocX": "https://rocx-testnet.com/app/my-page/referral?ref=3877C6J4",
   "Deca": "https://app.decalabs.ai/join?next=/rewards&ref=rwxVzZF2gWcAFncR4_9izOJA",
