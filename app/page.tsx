@@ -146,7 +146,7 @@ export default function Home(){
  <div className="chips skills">{(vi?['Xây dựng cộng đồng','Sáng tạo nội dung','Nghiên cứu blockchain','Công cụ AI','Phát triển dApp','Phản hồi sản phẩm','Thử nghiệm testnet','Truyền thông xã hội','Giáo dục Web3']:['Community building','Content creation','Blockchain research','AI tools','dApp development','Product feedback','Testnet testing','Social media','Web3 education']).map(skill=><b key={skill}>{skill}</b>)}</div>
  </section>
  </main>
- <footer className="wrap flex justify-between items-center"><Brand/><div className="footLinks"><small>© {new Date().getFullYear()}</small><a href="#contributions">{vi?"Đóng góp":"Contributions"}</a><a href="#writing">{vi?"Bài viết":"Writing"}</a><a href="#journey">{vi?"Hành trình":"Journey"}</a></div><a href="/" onClick={goHome}>{tr('Back to top','Về đầu trang')} <ArrowUp size={16}/></a></footer></MotionConfig>
+ <footer className="wrap flex justify-between items-center"><Brand/><div className="footLinks"><small>© {new Date().getFullYear()}</small><a href="#contributions">{vi?"Hoạt động":"Activity"}</a><a href="#writing">{vi?"Bài viết":"Writing"}</a><a href="#journey">{vi?"Hành trình":"Journey"}</a></div><a href="/" onClick={goHome}>{tr('Back to top','Về đầu trang')} <ArrowUp size={16}/></a></footer></MotionConfig>
 }
 
 function Stats({vi}:{vi:boolean}){
@@ -181,17 +181,105 @@ function CopyProfile({vi}:{vi:boolean}){
  }}><Copy size={15}/><span aria-live="polite">{copied?(vi?'Đã sao chép':'Copied'):(vi?'Sao chép link hồ sơ':'Copy profile link')}</span></button>
  {manual&&<input aria-label="URL" readOnly value="https://vuvantuan1306.vercel.app/" onFocus={e=>e.target.select()}/>}</div>
 }
-function Contributions({vi}:{vi:boolean}){
- const idx=vi?1:0
- return <section id="contributions" className="wrap blockSection">
- <div className="sectionTitle"><h2>{vi?'Vai trò & đóng góp':'Roles & contributions'}<span>.</span></h2></div>
- <div className="roleList">{projects.filter(p=>p.role||p.name==='ARC'||p.name==='Deca').sort((a,b)=>Number(!!b.role)-Number(!!a.role)).map(p=>
- <div className="roleRow" key={p.name}>
- <div><img src={logos[p.name]} width="44" height="44" alt=""/><div><h3>{p.name}</h3><small>{p.role||(p.name==='ARC'?(vi?'Phát triển dApp':'dApp development'):(vi?'Thử nghiệm sản phẩm':'Product testing'))}</small></div></div>
- <p>{p.note?.[idx]}</p>
- <a className="micro" href={p.proof||p.url} target="_blank" rel="noopener noreferrer">{p.role?(vi?'Xem bài đăng':'View post'):p.name==='ARC'?'PianoPal':(vi?'Mở ứng dụng':'Visit app')}<ArrowUpRight size={16}/></a>
- </div>)}</div></section>
+const activity=[
+ {name:'Discord',value:45,color:'#8585ff',en:'Community engagement, events & discussions',vi:'Giao lưu cộng đồng, tham gia sự kiện và thảo luận',icon:<svg key="dc" viewBox="0 0 24 24" fill="currentColor"><path fillRule="evenodd" d="M20 4.6a19 19 0 0 0-4.8-1.5l-.6 1.3a17 17 0 0 0-5.2 0l-.6-1.3A19 19 0 0 0 4 4.6C1 9 .2 13 .6 17.4a19 19 0 0 0 5.9 3l1.2-1.9-1.9-.9.5-.4a14 14 0 0 0 11.4 0l.5.4-1.9.9 1.2 1.9a19 19 0 0 0 5.9-3C23.8 13 23 9 20 4.6ZM8.2 10a2 2.4 0 1 0 0 4.8 2 2.4 0 1 0 0-4.8Zm7.6 0a2 2.4 0 1 0 0 4.8 2 2.4 0 1 0 0-4.8Z"/></svg>},
+ {name:'X',value:30,color:'#ebedf6',en:'Content creation, research & sharing insights',vi:'Sáng tạo nội dung, nghiên cứu và chia sẻ góc nhìn',icon:<svg key="x" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.3 8.4L23.3 22h-6.7l-5.3-7-6.1 7H2l7.8-8.9L1.6 2h6.9l4.8 6.4L18.9 2zm-1.2 18h1.8L7.5 3.9H5.6z"/></svg>},
+ {name:'Telegram',value:10,color:'#39baff',en:'Networking & community updates',vi:'Kết nối và cập nhật tin tức cộng đồng',icon:<svg key="tg" viewBox="0 0 24 24" fill="currentColor"><path d="M2 10.5 20.6 3c1.4-.5 2.1.2 1.9 1.5l-3 15c-.3 1.6-1.2 1.8-2.5 1l-6.5-4.8c-.9-.6-.7-1.2 0-1.9l7.2-6.7c.4-.4.1-.6-.4-.3L8 12.7c-.9.6-1.7.7-2.7.4L2 12.1c-1.5-.5-1.4-1.1 0-1.6Z"/></svg>},
+ {name:'Others',value:15,color:'#ff4059',en:'dApp testing, development & exploration',vi:'Thử nghiệm, phát triển và khám phá dApp',icon:<Blocks/>}
+]
+function activityArc(index:number){
+ const start=activity.slice(0,index).reduce((sum,item)=>sum+item.value,0)
+ const a=start+.36,b=start+activity[index].value-.36
+ const point=(r:number,t:number)=>[r*Math.sin(t*Math.PI/50),-r*Math.cos(t*Math.PI/50)].map(n=>n.toFixed(3)).join(' ')
+ return `M${point(144,a)} A144 144 0 0 1 ${point(144,b)} L${point(82,b)} A82 82 0 0 0 ${point(82,a)} Z`
 }
+function Contributions({vi}:{vi:boolean}){
+ const [selected,select]=useState(-1)
+ const [hover,setHover]=useState(-1)
+ const [count,setCount]=useState(100)
+ const root=useRef<HTMLElement>(null)
+ useEffect(()=>{
+  const node=root.current
+  if(!node||matchMedia('(prefers-reduced-motion: reduce)').matches||!window.IntersectionObserver)return
+  let frame=0
+  const observer=new IntersectionObserver(([entry])=>{
+   if(!entry.isIntersecting)return
+   observer.disconnect()
+   const start=performance.now()
+   function tick(now:number){
+    const t=Math.min(1,Math.max(0,(now-start)/850))
+    setCount(Math.round(100*(1-(1-t)**3)))
+    if(t<1)frame=requestAnimationFrame(tick)
+   }
+   frame=requestAnimationFrame(tick)
+  })
+  observer.observe(node)
+  return ()=>{observer.disconnect();cancelAnimationFrame(frame)}
+ },[])
+ const active=hover>=0?hover:selected
+ const label=(i:number)=>vi&&i===3?'Khác':activity[i].name
+ const toggle=(i:number)=>{setHover(-1);select(selected===i?-1:i)}
+ return <section id="contributions" ref={root} className="wrap blockSection" onKeyDown={e=>{if(e.key==='Escape'){select(-1);setHover(-1)}}}>
+ <div className="sectionTitle"><h2>{vi?'Hoạt động cộng đồng':'Community Activity'}<span>.</span></h2></div>
+ <p className="caIntro">{vi?'Cách mình phân bổ thời gian trên các nền tảng và cộng đồng Web3.':'How I spend my time across Web3 communities and social platforms.'}</p>
+ <div className="caGrid">
+ <div className="caRing" aria-hidden="true">
+ <svg viewBox="-170 -170 340 340">
+ <defs>
+ <radialGradient id="caGlass" gradientUnits="userSpaceOnUse" r="145" cx="0" cy="0">
+ {['#0000','#fff9','#fff1','#0002','#fff2','#fff9','#0002','#fffb'].map((c,i)=><stop key={i} offset={[0,.565,.59,.65,.925,.96,.98,1][i]} stopColor={c}/>)}
+ </radialGradient>
+ {activity.map(({color},i)=><linearGradient id={'caTone'+i} key={i} x2=".85" y2="1">
+ <stop stopColor={color}/><stop offset=".26" stopColor="#ffffff" stopOpacity=".38"/><stop offset=".55" stopColor={color}/><stop offset="1" stopColor="#000" stopOpacity=".45"/>
+ </linearGradient>)}
+ </defs>
+ <g transform="scale(1 .86)">
+ {activity.map(({color},i)=><g key={i} className="caSlice" data-lit={active===i} fill={color} onPointerEnter={e=>{if(e.pointerType==='mouse')setHover(i)}} onPointerLeave={()=>setHover(-1)} onClick={()=>toggle(i)}>
+ <path d={activityArc(i)} transform="translate(0 16)" stroke={color}/>
+ <path d={activityArc(i)} transform="translate(0 9)" stroke={color} strokeWidth="13" strokeLinejoin="round" style={{filter:'brightness(.52)'}}/>
+ <path d={activityArc(i)}/><path d={activityArc(i)} fill={'url(#caTone'+i+')'}/>
+ <path d={activityArc(i)} fill="url(#caGlass)" stroke="#ffffff88"/>
+ </g>)}
+ </g></svg>
+ <div>{active<0?count:activity[active].value}%{active>=0&&<em>{label(active)}</em>}</div>
+ </div>
+ <div>{activity.map(({color,value,icon,en,vi:desc},i)=>
+ <button key={i} type="button" className="caItem" style={{'--tone':color} as React.CSSProperties} aria-pressed={selected===i} data-lit={active===i} onPointerEnter={e=>{if(e.pointerType==='mouse')setHover(i)}} onPointerLeave={()=>setHover(-1)} onClick={()=>toggle(i)}>
+ <i>{icon}</i><b>{label(i)}</b><strong>{value}%</strong><span>{vi?desc:en}</span>
+ </button>)}
+ <p className="caNote">{vi?'Tỷ lệ thời gian hoạt động ước tính':'Estimated activity distribution'}</p></div>
+ </div>
+ <style>{`
+ #contributions .sectionTitle{margin-bottom:12px}
+ .caIntro,.caNote,.caItem span{color:#b3b2bc;line-height:1.5}
+ .caIntro{font-size:clamp(15px,1.55vw,20px)}
+ .caGrid{display:grid;grid-template-columns:42% 1fr;gap:5%;align-items:center;margin-top:24px}
+ .caRing{position:relative;display:grid;place-items:center;isolation:isolate;container-type:inline-size}
+ .caRing:before{content:'';position:absolute;bottom:3%;width:76%;height:8%;border-radius:100%;border:1px solid #8b78ff66;box-shadow:0 0 26px #716aff26,inset 0 0 24px #ff364b22}
+ .caRing svg{width:100%;overflow:visible;animation:caFloat 6s ease-in-out infinite}
+ .caRing>div{position:absolute;text-align:center;font:700 10cqw/1 var(--display);letter-spacing:-.05em;pointer-events:none}
+ .caRing em{display:block;font:600 4cqw/1.5 var(--display);letter-spacing:0}
+ .caSlice{cursor:pointer;transition:transform .3s,filter .3s}
+ .caSlice[data-lit=true]{transform:translateY(-10px);filter:brightness(1.18) drop-shadow(0 4px 6px #ffffff38)}
+ .caRing:hover svg{animation-play-state:paused}
+ @keyframes caFloat{50%{transform:translateY(-1.6% ) rotate(5deg)}}
+ .caItem{display:grid;width:100%;grid-template-columns:auto 1fr auto;column-gap:clamp(12px,1.45vw,22px);align-items:center;text-align:left;padding:clamp(14px,1.5vw,22px) 0;border-bottom:1px solid var(--line)}
+ .caItem i,.caItem strong{grid-row:1/3;color:var(--tone)}
+ .caItem i{display:grid;place-items:center;width:clamp(46px,5vw,68px);aspect-ratio:1;border-radius:24%;background:linear-gradient(145deg,#29292f,#0b0b0d);border:1px solid #ffffff27;box-shadow:inset 0 2px 4px #ffffff12,0 4px 10px #0006;transition:.3s}
+ .caItem svg{width:54%;height:auto}
+ .caItem strong{grid-column:3;font:700 clamp(28px,3.3vw,46px) var(--display);letter-spacing:-.05em}
+ .caItem b{font:700 clamp(20px,2vw,27px) var(--display)}
+ .caItem span{font-size:clamp(14px,1.15vw,16px)}
+ .caItem[data-lit=true] i{transform:translateY(-3px);box-shadow:0 0 18px color-mix(in srgb,var(--tone) 26%,transparent)}
+ .caItem[data-lit=true]{color:var(--tone);border-color:var(--tone)}
+ .caNote{margin-top:16px;font-size:13px}
+ @media(max-width:900px){.caGrid{grid-template-columns:37% 1fr;gap:4%}}
+ @media(max-width:760px){.caGrid{grid-template-columns:100%;gap:6px;margin-top:10px}.caRing{width:min(90%,340px);margin:auto}.caItem strong{grid-row:1}.caItem span{grid-column:2/-1}}
+ @media(prefers-reduced-motion:reduce){.caRing svg{animation:none}.caSlice,.caItem,.caItem i{transition:none}}
+ `}</style>
+ </section>
+}
+
 const stages=[
  [Compass,'Discovery','Khám phá','My journey began with curiosity about blockchain, decentralization, and the possibilities of a more open digital world.','Mình đến với Web3 vì tò mò về blockchain, cách các mạng phi tập trung vận hành và những gì một thế giới số cởi mở hơn có thể mang lại.'],
  [Globe2,'Community Engagement','Kết nối cộng đồng','I joined Web3 communities around the world, took part in events, and met people who shared my curiosity.','Mình tham gia các cộng đồng Web3 trên thế giới, dự các buổi giao lưu và làm quen với những người cùng sở thích.'],
