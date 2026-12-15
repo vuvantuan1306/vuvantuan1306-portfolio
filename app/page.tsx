@@ -1,7 +1,7 @@
 'use client'
 import {useEffect,useState,useRef} from 'react'
 import {projects,groups,writing,xProfile} from './portfolio'
-import {Compass,Globe2,PenLine,FlaskConical,Code2,Rocket,Copy,ArrowDown,ArrowUpRight,ArrowUp,Menu,X,MapPin,Layers,Blocks,ScanSearch,BookOpen} from 'lucide-react'
+import {Compass,Globe2,PenLine,FlaskConical,Code2,Rocket,Copy,ArrowDown,ArrowUpRight,ArrowUp,Menu,X,Layers,Blocks,ScanSearch,BookOpen} from 'lucide-react'
 import {motion,MotionConfig} from 'framer-motion'
 import {portrait} from './portrait'
 import Core from './Core'
@@ -137,7 +137,7 @@ export default function Home(){
  </section>
  <Highlights vi={vi}/>
  <section id="about" className="wrap blockSection">
- <div className="sectionTitle"><h2>{tr('About me','Về mình')}<span>.</span></h2><small><MapPin size={15}/>{tr('Hanoi, Vietnam','Hà Nội, Việt Nam')}</small></div>
+ <div className="sectionTitle"><h2>{tr('About me','Về mình')}<span>.</span></h2></div>
  <div className="areas">{[
  [Blocks,tr('Building','Xây dựng'),tr('I build Web3 communities, develop dApps, and explore practical applications of AI and blockchain technology.','Mình xây dựng cộng đồng Web3, phát triển dApp và khám phá các ứng dụng thực tiễn của AI và công nghệ blockchain.')],
  [ScanSearch,tr('Testing','Thử nghiệm'),tr('I actively test emerging protocols and decentralized applications, identify issues, and provide actionable feedback to improve product quality and user experience.','Mình tích cực thử nghiệm các giao thức mới và ứng dụng phi tập trung, phát hiện lỗi và đóng góp phản hồi thiết thực nhằm nâng cao chất lượng sản phẩm và trải nghiệm người dùng.')],
