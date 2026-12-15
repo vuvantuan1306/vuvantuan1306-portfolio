@@ -146,7 +146,7 @@ export default function Home(){
  <div className="chips skills">{(vi?['Xây dựng cộng đồng','Sáng tạo nội dung','Nghiên cứu blockchain','Công cụ AI','Phát triển dApp','Phản hồi sản phẩm','Thử nghiệm testnet','Truyền thông xã hội','Giáo dục Web3']:['Community building','Content creation','Blockchain research','AI tools','dApp development','Product feedback','Testnet testing','Social media','Web3 education']).map(skill=><b key={skill}>{skill}</b>)}</div>
  </section>
  </main>
- <footer className="wrap flex justify-between items-center"><Brand/><div className="footLinks"><small>© {new Date().getFullYear()}</small><a href="#contributions">{vi?"Hoạt động":"Activity"}</a><a href="#writing">{vi?"Bài viết":"Writing"}</a><a href="#journey">{vi?"Hành trình":"Journey"}</a></div><a href="/" onClick={goHome}>{tr('Back to top','Về đầu trang')} <ArrowUp size={16}/></a></footer></MotionConfig>
+ <footer className="wrap flex justify-between items-center"><Brand/><div className="footLinks"><small>© {new Date().getFullYear()}</small><a href="#contributions">{vi?"Hoạt động":"Activity"}</a>{showFeaturedWriting && <a href="#writing">{vi?"Bài viết":"Writing"}</a>}<a href="#journey">{vi?"Hành trình":"Journey"}</a></div><a href="/" onClick={goHome}>{tr('Back to top','Về đầu trang')} <ArrowUp size={16}/></a></footer></MotionConfig>
 }
 
 function Stats({vi}:{vi:boolean}){
@@ -350,10 +350,11 @@ function Journey({vi}:{vi:boolean}){
  {i===5&&<small className="jStatus">{vi?'HÀNH TRÌNH VẪN TIẾP DIỄN':'JOURNEY IN PROGRESS'}</small>}
  </motion.li>)}</ol></section>
 }
+const showFeaturedWriting = false
 function Highlights({vi}:{vi:boolean}){
  const idx=vi?1:0
  return <>
- <section id="writing" className="wrap blockSection">
+ {showFeaturedWriting && <section id="writing" className="wrap blockSection">
  <div className="sectionTitle"><h2>{vi?'Bài viết nổi bật':'Featured writing'}<span>.</span></h2><a href={xProfile} target="_blank" rel="noopener noreferrer">{vi?'Xem trên X':'More on X'}<ArrowUpRight size={16}/></a></div>
  <div className="storyGrid">{writing.map((p,i)=><a className="story" key={p.url} href={p.url} target="_blank" rel="noopener noreferrer">
  <svg aria-hidden="true" viewBox="0 0 360 140" width="100%" fill="none">
@@ -362,7 +363,7 @@ function Highlights({vi}:{vi:boolean}){
  i===1?<path key={j} d={'M-5 '+(130-j*3)+' C100 '+(135-j*8)+' 199 '+(j*10)+' 370 '+(100-j*4)} stroke={j%7?'#ff687966':'#ffe2c6'}/>:
  <circle key={j} cx={60+8.7*j} cy={70+Math.sin(j*.25)*25} r={11+j*.97} stroke={j%5?'#ff4b69aa':'#ffd0bb'}/>)}
  </svg>
- <div><small>{p.topic} · {p.date}</small><h3>{p.title[idx]}</h3><p>{p.body[idx]}</p></div><ArrowUpRight className="storyArrow" size={17}/></a>)}</div></section>
+ <div><small>{p.topic} · {p.date}</small><h3>{p.title[idx]}</h3><p>{p.body[idx]}</p></div><ArrowUpRight className="storyArrow" size={17}/></a>)}</div></section>}
  <Journey vi={vi}/>
  </>
 }
