@@ -399,6 +399,11 @@ const arkBadges=[
  ["arkadian","#cacbd0"],["Arkian","#393732"],["Server Booster","#cacbd0"],["Embarked","#cacbd0"]
 ]
 const discordRoles:Record<string,{badges:string[][]}>={
+ "De1": {badges:[
+  ["Voyager","rgb(230, 126, 34)"],
+  ["Cadet","rgb(241, 196, 15)"],
+  ["Verified","rgb(46, 204, 113)"]
+ ]},
  "ARC": {
   "badges": [
    [
