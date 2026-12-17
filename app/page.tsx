@@ -1033,8 +1033,7 @@ function ProjectDetails({item,vi,onDismiss}:{item:typeof projects[number],vi:boo
  const referral=joinLinks[item.name]
  const join=referral ?? item.url
  const handle=projectHandles[item.name]
- const mentionFirst=item.name==='Berachain'||item.name==='Alphio'
- const searchTerms=mentionFirst?'@'+handle+' from:vuvantuan1306':'from:vuvantuan1306 @'+handle
+ const searchTerms='from:vuvantuan1306 @'+handle
  const ref=useRef<HTMLDialogElement>(null)
  useEffect(()=>{
   const d=ref.current!,old=document.body.style.overflow
