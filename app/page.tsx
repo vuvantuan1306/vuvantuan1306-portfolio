@@ -1033,6 +1033,8 @@ function ProjectDetails({item,vi,onDismiss}:{item:typeof projects[number],vi:boo
  const referral=joinLinks[item.name]
  const join=referral ?? item.url
  const handle=projectHandles[item.name]
+ const mentionFirst=item.name==='Berachain'||item.name==='Alphio'
+ const searchTerms=mentionFirst?'@'+handle+' from:vuvantuan1306':'from:vuvantuan1306 @'+handle
  const ref=useRef<HTMLDialogElement>(null)
  useEffect(()=>{
   const d=ref.current!,old=document.body.style.overflow
@@ -1045,7 +1047,7 @@ function ProjectDetails({item,vi,onDismiss}:{item:typeof projects[number],vi:boo
  <h3 id="projectTitle">{item.name}</h3><small>{vi?groups[item.group]:item.group}{item.role?' · '+item.role:''}</small>
  {item.note&&<p>{item.note[vi?1:0]}</p>}
  <div className={join?'detailLinks withJoin':'detailLinks'}>
- {handle&&<a title={'@'+handle} href={'https://x.com/search?q='+encodeURIComponent('from:vuvantuan1306 @'+handle+' -filter:replies -filter:retweets')+'&src=typed_query&f=live'} target="_blank" rel="noopener noreferrer">{vi?'Tìm bài trên X':'Search my X posts'}<ArrowUpRight size={16}/></a>}
+ {handle&&<a title={'@'+handle} href={'https://x.com/search?q='+encodeURIComponent(searchTerms+' -filter:replies -filter:retweets')+'&src=typed_query&f=live'} target="_blank" rel="noopener noreferrer">{vi?'Tìm bài trên X':'Search my X posts'}<ArrowUpRight size={16}/></a>}
  {join&&<>
  <a className="joinProject" href={join} target="_blank" rel={referral?"noopener noreferrer sponsored":"noopener noreferrer"}>{vi?'Tham gia':'Join'}<ArrowUpRight size={16}/></a>
  <style>{`
